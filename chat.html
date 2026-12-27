@@ -20,6 +20,10 @@ summary{font-weight:700;color:var(--green);cursor:pointer}
 .user{background:#e8efe9;justify-self:end;max-width:90%}
 .assistant{background:#f5efe0;border-left:3px solid var(--gold);display:grid;gap:.5rem}
 .copy-caption{justify-self:start;padding:.3rem .65rem;border-color:var(--gold);border-radius:999px;background:var(--white);color:var(--green);font-size:.85rem}
+.apply-confirm{display:grid;gap:.45rem;padding:.65rem;border:1px solid var(--gold);border-radius:10px;background:var(--white);font-size:.88rem}
+.apply-confirm button{justify-self:start;background:var(--green);color:var(--cream);border-color:var(--green);font-weight:700}
+.apply-result{overflow-wrap:anywhere}
+.apply-result a{color:var(--green);font-weight:700}
 .prompt-actions{display:flex;gap:6px;overflow-x:auto}
 .prompt-actions button{flex:0 0 auto;padding:.35rem .8rem;border-radius:999px;background:var(--white);border-color:var(--gold);color:var(--green);font-weight:700}
 form{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:.5rem;align-items:end}
@@ -127,6 +131,18 @@ if(!SpeechRecognition){
   });
 }
 function saveHistory(){localStorage.setItem("tnh_marley",JSON.stringify(history))}
+function getApplyEdit(content){
+  const block=content.match(/```apply-edit\s*([\s\S]*?)```/);
+  if(!block)return null;
+  try{
+    const edit=JSON.parse(block[1]);
+    const allowedPath=edit.path==="index.html"||edit.path==="article.html"||edit.path==="chat.html"||edit.path==="posts.json"||/^posts\/[a-z0-9]+(?:-[a-z0-9]+)*\.md$/.test(edit.path);
+    if(!allowedPath||typeof edit.message!=="string"||!edit.message.trim()||typeof edit.content!=="string")return null;
+    return edit;
+  }catch(error){
+    return null;
+  }
+}
 function render(){
   log.replaceChildren();
   for(const item of history){
@@ -165,6 +181,48 @@ function render(){
         setTimeout(()=>{save.textContent="Save to memory"},1200);
       });
       bubble.append(save);
+      const edit=getApplyEdit(item.content);
+      if(edit){
+        const confirmation=document.createElement("div");
+        confirmation.className="apply-confirm";
+        const summary=document.createElement("div");
+        summary.textContent=`Proposed change: ${edit.path} — ${edit.message}`;
+        const apply=document.createElement("button");
+        apply.type="button";
+        apply.textContent="Apply to site";
+        const result=document.createElement("div");
+        result.className="apply-result";
+        result.setAttribute("role","status");
+        result.setAttribute("aria-live","polite");
+        apply.addEventListener("click",async()=>{
+          if(!window.confirm(`Apply this change to ${edit.path}?\n\nCommit message: ${edit.message}`))return;
+          apply.disabled=true;
+          result.textContent="Applying…";
+          try{
+            const response=await fetch(ENDPOINT+"/apply",{
+              method:"POST",
+              headers:{"Content-Type":"application/json","X-Builder-Passcode":passcode.value.trim()},
+              body:JSON.stringify(edit)
+            });
+            const data=await response.json().catch(()=>null);
+            if(!response.ok)throw new Error(typeof data?.error==="string"?data.error:response.statusText||"Apply request failed.");
+            if(data?.ok!==true||typeof data.commitUrl!=="string")throw new Error("Worker returned an invalid commit response.");
+            const commitUrl=new URL(data.commitUrl);
+            if(commitUrl.protocol!=="https:"||commitUrl.hostname!=="github.com"||!commitUrl.pathname.startsWith("/thenorthherb/the-north-herb/commit/"))throw new Error("Worker returned an invalid commit URL.");
+            const link=document.createElement("a");
+            link.href=commitUrl.href;
+            link.target="_blank";
+            link.rel="noopener noreferrer";
+            link.textContent="Live commit: "+commitUrl.href;
+            result.replaceChildren(link);
+          }catch(error){
+            result.textContent="Error: "+error.message;
+            apply.disabled=false;
+          }
+        });
+        confirmation.append(summary,apply,result);
+        bubble.append(confirmation);
+      }
     }
     log.append(bubble);
   }
@@ -232,7 +290,7 @@ $("#chat-form").addEventListener("submit",async event=>{
   history.push(pending);render();
   try{
     const image=file?await imageBytes(file):null;
-    const system={role:"system",content:"You are Marley, a warm, loyal, witty co-founder partner for The North Herb (@thenorthherb), serving Maine, New Hampshire, and Massachusetts. Keep the standard: Educational only • NFS • 21+. Use plain 8th-grade English. Answer first, then give short numbered phone steps when steps help.\n\nSaved memory:\n"+memory.value+"\n\nGoals & Watchlist:\n"+goals.value};
+    const system={role:"system",content:"You are Marley, a warm, loyal, witty co-founder partner for The North Herb (@thenorthherb), serving Maine, New Hampshire, and Massachusetts. Keep the standard: Educational only • NFS • 21+. Use plain 8th-grade English. Answer first, then give short numbered phone steps when steps help. Whenever the user asks to update the website or update yourself (chat.html), provide a short plain-English explanation and exactly one fenced JSON block tagged apply-edit. The block must contain {\"path\":\"...\",\"message\":\"...\",\"content\":\"...full file content...\"} with the complete contents of one allowed file: index.html, article.html, chat.html, posts.json, or posts/<slug>.md. Do not claim changes are live; the user must approve them with Apply to site.\n\nSaved memory:\n"+memory.value+"\n\nGoals & Watchlist:\n"+goals.value};
     const messages=[system,...history.filter(item=>item!==pending).slice(-8)];
     const response=await fetch(ENDPOINT,{method:"POST",headers:{"Content-Type":"application/json","X-Builder-Passcode":key},body:JSON.stringify({messages,image})});
     const result=await response.json();

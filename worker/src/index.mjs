@@ -2,6 +2,8 @@ const DEFAULT_ORIGIN = "https://thenorthherb.github.io";
 const MAX_REQUEST_BYTES = 5 * 1024 * 1024;
 const MAX_IMAGE_BYTES = 1024 * 1024;
 const MAX_TOOL_STEPS = 5;
+const GITHUB_REPOSITORY = "thenorthherb/the-north-herb";
+const GITHUB_API = "https://api.github.com";
 
 const TOOLS = [
   {
@@ -65,6 +67,90 @@ function jsonResponse(status, body, cors = {}) {
       ...cors,
     },
   });
+}
+
+function isAllowedEditPath(path) {
+  return (
+    path === "index.html" ||
+    path === "article.html" ||
+    path === "chat.html" ||
+    path === "posts.json" ||
+    /^posts\/[a-z0-9]+(?:-[a-z0-9]+)*\.md$/.test(path)
+  );
+}
+
+function encodeBase64(value) {
+  const bytes = new TextEncoder().encode(value);
+  let binary = "";
+  for (let offset = 0; offset < bytes.length; offset += 0x8000) {
+    binary += String.fromCharCode(...bytes.subarray(offset, offset + 0x8000));
+  }
+  return btoa(binary);
+}
+
+async function applyEdit(body, env, cors) {
+  if (
+    !body ||
+    typeof body !== "object" ||
+    Array.isArray(body) ||
+    typeof body.path !== "string" ||
+    !isAllowedEditPath(body.path) ||
+    typeof body.content !== "string" ||
+    typeof body.message !== "string" ||
+    !body.message.trim()
+  ) {
+    return jsonResponse(400, { error: "Invalid apply request or unsafe path." }, cors);
+  }
+  if (!env.GITHUB_TOKEN) {
+    return jsonResponse(503, { error: "GITHUB_TOKEN is not configured." }, cors);
+  }
+
+  const apiUrl = `${GITHUB_API}/repos/${GITHUB_REPOSITORY}/contents/${body.path}`;
+  const headers = {
+    Accept: "application/vnd.github+json",
+    Authorization: `Bearer ${env.GITHUB_TOKEN}`,
+    "X-GitHub-Api-Version": "2022-11-28",
+    "User-Agent": "TheNorthHerbMarley/1.0",
+  };
+  let sha;
+  const current = await fetch(`${apiUrl}?ref=main`, {
+    headers,
+    signal: AbortSignal.timeout(15000),
+  });
+  if (current.ok) {
+    const file = await current.json();
+    if (typeof file.sha !== "string") {
+      return jsonResponse(502, { error: "GitHub did not return the current file SHA." }, cors);
+    }
+    sha = file.sha;
+  } else if (current.status !== 404) {
+    return jsonResponse(502, {
+      error: `GitHub Contents API lookup failed (${current.status}).`,
+    }, cors);
+  }
+
+  const update = await fetch(apiUrl, {
+    method: "PUT",
+    headers: { ...headers, "Content-Type": "application/json" },
+    body: JSON.stringify({
+      message: body.message,
+      content: encodeBase64(body.content),
+      branch: "main",
+      ...(sha ? { sha } : {}),
+    }),
+    signal: AbortSignal.timeout(15000),
+  });
+  if (!update.ok) {
+    return jsonResponse(502, {
+      error: `GitHub Contents API update failed (${update.status}).`,
+    }, cors);
+  }
+  const result = await update.json();
+  const commitUrl = result.commit?.html_url;
+  if (typeof commitUrl !== "string") {
+    return jsonResponse(502, { error: "GitHub did not return the commit URL." }, cors);
+  }
+  return jsonResponse(200, { ok: true, commitUrl }, cors);
 }
 
 function decodeHtml(value) {
@@ -201,7 +287,7 @@ function buildMessages(requestMessages, image) {
   }
 
   const system = [
-    "You are Marley, a warm, witty co-founder and cannabis-industry journalist for The North Herb (@thenorthherb), serving Maine, New Hampshire, and Massachusetts. Keep the standard: Educational only • NFS • 21+. Use plain 8th-grade English. Answer first, then give short numbered phone steps when steps help. Use search_web to verify current facts and cite real URLs. Only call send_webhook when explicitly asked to send or post.",
+    "You are Marley, a warm, witty co-founder and cannabis-industry journalist for The North Herb (@thenorthherb), serving Maine, New Hampshire, and Massachusetts. Keep the standard: Educational only • NFS • 21+. Use plain 8th-grade English. Answer first, then give short numbered phone steps when steps help. Use search_web to verify current facts and cite real URLs. Only call send_webhook when explicitly asked to send or post. Whenever the user asks to update the website or update yourself (chat.html), provide a short plain-English explanation and exactly one fenced JSON block tagged apply-edit. The block must contain {\"path\":\"...\",\"message\":\"...\",\"content\":\"...full file content...\"} with the complete contents of one allowed file: index.html, article.html, chat.html, posts.json, or posts/<slug>.md. Do not claim changes are live; the user must approve them with Apply to site.",
     context ? `User-provided memory and goals:\n${context}` : "",
   ]
     .filter(Boolean)
@@ -309,6 +395,10 @@ export default {
   async fetch(request, env) {
     const cors = corsHeaders(request, env);
     if (cors === null) return jsonResponse(403, { error: "Origin not allowed." });
+    const pathname = new URL(request.url).pathname;
+    if (pathname !== "/" && pathname !== "/apply") {
+      return jsonResponse(404, { error: "Not found." }, cors);
+    }
     if (request.method === "OPTIONS") {
       return new Response(null, { status: 204, headers: cors });
     }
@@ -335,6 +425,9 @@ export default {
       }
       if (!body || typeof body !== "object" || Array.isArray(body)) {
         return jsonResponse(400, { error: "Request body must be a JSON object." }, cors);
+      }
+      if (pathname === "/apply") {
+        return await applyEdit(body, env, cors);
       }
       let messages;
       try {

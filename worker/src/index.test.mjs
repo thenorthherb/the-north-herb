@@ -13,8 +13,9 @@ function makeRequest({
   method = "POST",
   passcode = "secret",
   body = { messages: [{ role: "user", content: "Hello Marley" }] },
+  path = "/",
 } = {}) {
-  return new Request("https://worker.test/", {
+  return new Request(`https://worker.test${path}`, {
     method,
     headers: {
       Origin: origin,
@@ -74,10 +75,97 @@ test("sends chat context to GitHub Models and returns its reply", async () => {
   assert.deepEqual(await response.json(), { reply: "Hello!" });
   assert.equal(requestBody.messages.at(-1).content, "Hello Marley");
   assert.match(requestBody.messages[0].content, /cannabis-industry journalist/);
+  assert.match(requestBody.messages[0].content, /fenced JSON block tagged apply-edit/);
   assert.deepEqual(
     requestBody.tools.map((tool) => tool.function.name),
     ["search_web"],
   );
+});
+
+test("applies an approved edit to main using the current GitHub blob SHA", async () => {
+  const requests = [];
+  globalThis.fetch = async (url, options) => {
+    requests.push({ url: String(url), options });
+    if (options.method !== "PUT") {
+      return Response.json({ sha: "current-sha" });
+    }
+    return Response.json({
+      commit: { html_url: "https://github.com/thenorthherb/the-north-herb/commit/abc123" },
+    });
+  };
+
+  const response = await worker.fetch(
+    makeRequest({
+      path: "/apply",
+      body: {
+        path: "chat.html",
+        message: "Update Marley",
+        content: "<h1>Marley</h1>\n",
+      },
+    }),
+    env,
+  );
+
+  assert.equal(response.status, 200);
+  assert.deepEqual(await response.json(), {
+    ok: true,
+    commitUrl: "https://github.com/thenorthherb/the-north-herb/commit/abc123",
+  });
+  assert.equal(requests.length, 2);
+  assert.match(requests[0].url, /\/contents\/chat\.html\?ref=main$/);
+  assert.equal(requests[1].options.method, "PUT");
+  assert.deepEqual(JSON.parse(requests[1].options.body), {
+    message: "Update Marley",
+    content: "PGgxPk1hcmxleTwvaDE+Cg==",
+    branch: "main",
+    sha: "current-sha",
+  });
+});
+
+test("rejects unsafe apply paths before calling GitHub", async () => {
+  let upstreamCalled = false;
+  globalThis.fetch = async () => {
+    upstreamCalled = true;
+    return Response.json({});
+  };
+
+  const response = await worker.fetch(
+    makeRequest({
+      path: "/apply",
+      body: {
+        path: "posts/../chat.html",
+        message: "Unsafe path",
+        content: "content",
+      },
+    }),
+    env,
+  );
+
+  assert.equal(response.status, 400);
+  assert.deepEqual(await response.json(), {
+    error: "Invalid apply request or unsafe path.",
+  });
+  assert.equal(upstreamCalled, false);
+});
+
+test("requires the builder passcode for apply requests", async () => {
+  let upstreamCalled = false;
+  globalThis.fetch = async () => {
+    upstreamCalled = true;
+    return Response.json({});
+  };
+
+  const response = await worker.fetch(
+    makeRequest({
+      path: "/apply",
+      passcode: "wrong",
+      body: { path: "chat.html", message: "Update", content: "content" },
+    }),
+    env,
+  );
+
+  assert.equal(response.status, 401);
+  assert.equal(upstreamCalled, false);
 });
 
 test("exposes webhook delivery only for an explicit send request", async () => {
