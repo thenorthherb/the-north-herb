@@ -83,7 +83,7 @@ test("sends chat context to GitHub Models and returns its reply", async () => {
   );
 });
 
-test("applies an approved edit to main using the current GitHub blob SHA", async () => {
+test("applies an approved edit to main with a trailing slash using the current GitHub blob SHA", async () => {
   const requests = [];
   globalThis.fetch = async (url, options) => {
     requests.push({ url: String(url), options });
@@ -97,7 +97,7 @@ test("applies an approved edit to main using the current GitHub blob SHA", async
 
   const response = await worker.fetch(
     makeRequest({
-      path: "/apply",
+      path: "/apply/",
       body: {
         path: "chat.html",
         message: "Update Marley",

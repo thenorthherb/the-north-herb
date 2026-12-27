@@ -395,12 +395,41 @@ export default {
   async fetch(request, env) {
     const cors = corsHeaders(request, env);
     if (cors === null) return jsonResponse(403, { error: "Origin not allowed." });
-    const pathname = new URL(request.url).pathname;
-    if (pathname !== "/" && pathname !== "/apply") {
-      return jsonResponse(404, { error: "Not found." }, cors);
-    }
     if (request.method === "OPTIONS") {
       return new Response(null, { status: 204, headers: cors });
+    }
+    const pathname = new URL(request.url).pathname.replace(/\/+$/, "") || "/";
+    if (request.method === "POST" && pathname === "/apply") {
+      if (!env.BUILDER_PASSCODE) {
+        return jsonResponse(503, { error: "Chat authentication is not configured." }, cors);
+      }
+      if (request.headers.get("X-Builder-Passcode") !== env.BUILDER_PASSCODE) {
+        return jsonResponse(401, { error: "Invalid passcode." }, cors);
+      }
+
+      try {
+        const bodyText = await request.text();
+        if (new TextEncoder().encode(bodyText).byteLength > MAX_REQUEST_BYTES) {
+          return jsonResponse(413, { error: "Request is too large." }, cors);
+        }
+        let body;
+        try {
+          body = JSON.parse(bodyText);
+        } catch {
+          return jsonResponse(400, { error: "Request body must be valid JSON." }, cors);
+        }
+        if (!body || typeof body !== "object" || Array.isArray(body)) {
+          return jsonResponse(400, { error: "Request body must be a JSON object." }, cors);
+        }
+        return await applyEdit(body, env, cors);
+      } catch (error) {
+        const message =
+          error instanceof Error ? error.message : "The apply request failed.";
+        return jsonResponse(502, { error: message }, cors);
+      }
+    }
+    if (pathname !== "/" && pathname !== "/apply") {
+      return jsonResponse(404, { error: "Not found." }, cors);
     }
     if (request.method !== "POST") {
       return jsonResponse(405, { error: "Method not allowed." }, cors);
@@ -425,9 +454,6 @@ export default {
       }
       if (!body || typeof body !== "object" || Array.isArray(body)) {
         return jsonResponse(400, { error: "Request body must be a JSON object." }, cors);
-      }
-      if (pathname === "/apply") {
-        return await applyEdit(body, env, cors);
       }
       let messages;
       try {
