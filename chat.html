@@ -81,8 +81,7 @@ memory.addEventListener("input",()=>localStorage.setItem("tnh_agent_memory",memo
 goals.addEventListener("input",()=>localStorage.setItem("tnh_agent_goals",goals.value));
 const SpeechRecognition=window.SpeechRecognition||window.webkitSpeechRecognition;
 if(!SpeechRecognition){
-  mic.disabled=true;
-  micStatus.textContent="Voice input is not supported in this browser.";
+  mic.style.display="none";
 }else{
   const recognition=new SpeechRecognition();
   let listening=false;
@@ -91,8 +90,8 @@ if(!SpeechRecognition){
   recognition.continuous=false;
   recognition.addEventListener("start",()=>{
     listening=true;
-    mic.textContent="Stop";
-    mic.setAttribute("aria-label","Stop voice input");
+    mic.textContent="...";
+    mic.setAttribute("aria-label","Listening for voice input");
     micStatus.textContent="Listening… Speak now.";
   });
   recognition.addEventListener("end",()=>{
