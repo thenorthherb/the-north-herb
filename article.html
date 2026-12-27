@@ -1,0 +1,134 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#173d2b">
+  <title>Article — The North Herb</title>
+  <style>
+    :root {
+      --cream: #f7f2e7;
+      --green: #173d2b;
+      --gold: #b8923a;
+      --ink: #243329;
+      --muted: #687268;
+      --line: #ddd5c4;
+      --white: #fffdf8;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background: var(--cream);
+      color: var(--ink);
+      font: 16px/1.65 system-ui, -apple-system, "Segoe UI", sans-serif;
+    }
+    .site-header {
+      padding: 1rem 1.25rem;
+      background: var(--green);
+      color: var(--cream);
+      border-bottom: 3px solid var(--gold);
+    }
+    .header-inner, main, .site-footer {
+      width: min(100% - 2rem, 760px);
+      margin-inline: auto;
+    }
+    .brand {
+      color: inherit;
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: 1.3rem;
+      font-weight: 700;
+      text-decoration: none;
+    }
+    main { padding-block: 2rem 3rem; }
+    .back-link {
+      display: inline-block;
+      margin-bottom: 1.25rem;
+      color: var(--green);
+      font-weight: 700;
+      text-decoration-color: var(--gold);
+      text-underline-offset: 3px;
+    }
+    article {
+      padding: 1.5rem;
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      background: var(--white);
+    }
+    h1, h2 {
+      color: var(--green);
+      font-family: Georgia, "Times New Roman", serif;
+      line-height: 1.25;
+    }
+    p { margin: 0 0 1rem; }
+    .meta {
+      margin-bottom: 1rem;
+      color: var(--muted);
+      font-size: .85rem;
+    }
+    .site-footer {
+      padding-block: 1.25rem 2rem;
+      border-top: 1px solid var(--line);
+      color: var(--muted);
+      font-size: .9rem;
+      text-align: center;
+    }
+  </style>
+</head>
+<body>
+  <header class="site-header">
+    <div class="header-inner">
+      <a class="brand" href="index.html">The North Herb</a>
+    </div>
+  </header>
+
+  <main>
+    <a class="back-link" href="index.html">&larr; Back to all articles</a>
+    <article id="story">
+      <p>Loading article...</p>
+    </article>
+  </main>
+
+  <footer class="site-footer">Educational only • NFS • 21+ • @thenorthherb</footer>
+
+  <script>
+    (() => {
+      const box = document.querySelector("#story");
+      const postFile = new URLSearchParams(location.search).get("post");
+
+      if (!postFile || !/^[a-z0-9-]+\.md$/i.test(postFile)) {
+        box.textContent = "No article selected.";
+        return;
+      }
+
+      fetch(`posts/${postFile}`)
+        .then((res) => {
+          if (!res.ok) throw new Error("Draft not uploaded yet.");
+          return res.text();
+        })
+        .then((raw) => {
+          const cleaned = raw.replace(/^---[\s\S]*?---\s*/, "");
+          box.replaceChildren();
+          cleaned.split(/\n\s*\n/).forEach((block) => {
+            const text = block.trim();
+            if (!text) return;
+            const el = text.startsWith("# ")
+              ? document.createElement("h1")
+              : text.startsWith("## ")
+                ? document.createElement("h2")
+                : document.createElement("p");
+            el.textContent = text.replace(/^#{1,2}\s+/, "");
+            box.append(el);
+          });
+        })
+        .catch(() => {
+          const heading = document.createElement("h1");
+          heading.textContent = "Coming soon";
+          const note = document.createElement("p");
+          note.className = "meta";
+          note.textContent = `Add posts/${postFile} to publish this story.`;
+          box.replaceChildren(heading, note);
+        });
+    })();
+  </script>
+</body>
+</html>
