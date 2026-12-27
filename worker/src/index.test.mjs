@@ -164,6 +164,21 @@ test("returns the required server error when the GitHub token is missing for app
   });
 });
 
+test("accepts the namespaced passcode binding for apply requests", async () => {
+  globalThis.fetch = async () => Response.json({ message: "Forbidden" }, { status: 403 });
+
+  const response = await worker.fetch(
+    makeRequest({
+      path: "/apply",
+      body: { path: "chat.html", message: "Update", content: "content" },
+    }),
+    { ...env, BUILDER_PASSCODE: "", MARLEY_BUILDER_PASSCODE: "secret" },
+  );
+
+  assert.equal(response.status, 403);
+  assert.deepEqual(await response.json(), { error: "Forbidden" });
+});
+
 test("returns a clear error when the GitHub Contents API lookup fails", async () => {
   globalThis.fetch = async () => Response.json({ message: "Forbidden" }, { status: 403 });
 

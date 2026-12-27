@@ -60,20 +60,6 @@ jobs:
             echo EOF
           } >> "$GITHUB_OUTPUT"
 
-      - name: Sync Worker secrets
-        uses: cloudflare/wrangler-action@v3
-        with:
-          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
-          accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
-          workingDirectory: worker
-          wranglerVersion: "3"
-          secrets: ${{ steps.worker-secrets.outputs.names }}
-          command: whoami
-        env:
-          GITHUB_TOKEN: ${{ secrets.MARLEY_GITHUB_TOKEN }}
-          BUILDER_PASSCODE: ${{ secrets.BUILDER_PASSCODE }}
-          MARLEY_WEBHOOK_URL: ${{ secrets.MARLEY_WEBHOOK_URL }}
-
       - name: Deploy north-herb-chat
         working-directory: worker
         env:
@@ -92,3 +78,18 @@ jobs:
             exit 1
           fi
           echo "Deployed north-herb-chat version ID: $version_id"
+
+      - name: Sync Worker secrets
+        continue-on-error: true
+        uses: cloudflare/wrangler-action@v3
+        with:
+          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          workingDirectory: worker
+          wranglerVersion: "3"
+          secrets: ${{ steps.worker-secrets.outputs.names }}
+          command: whoami
+        env:
+          GITHUB_TOKEN: ${{ secrets.MARLEY_GITHUB_TOKEN }}
+          BUILDER_PASSCODE: ${{ secrets.BUILDER_PASSCODE }}
+          MARLEY_WEBHOOK_URL: ${{ secrets.MARLEY_WEBHOOK_URL }}
