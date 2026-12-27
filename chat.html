@@ -89,11 +89,13 @@ function render(){
       const copy=document.createElement("button");
       copy.type="button";
       copy.className="copy-caption";
-      copy.textContent="Copy caption";
+      copy.textContent="Copy";
+      copy.style.cssText="margin-top:6px;padding:4px 10px;font-size:12px";
       copy.addEventListener("click",async()=>{
         try{
           await navigator.clipboard.writeText(item.content);
           copy.textContent="Copied!";
+          setTimeout(()=>{copy.textContent="Copy"},1200);
         }catch(error){
           copy.textContent="Copy failed";
           copy.title=error.message||"Clipboard access was denied.";
