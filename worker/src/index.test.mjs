@@ -27,7 +27,7 @@ function makeRequest({
 }
 
 const env = {
-  BUILDER_PASSCODE: "secret",
+  MARLEY_BUILDER_PASSCODE: "secret",
   GITHUB_TOKEN: "test-token",
   GITHUB_MODEL: "openai/gpt-4.1",
 };

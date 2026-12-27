@@ -45,7 +45,7 @@ jobs:
         id: worker-secrets
         env:
           GITHUB_TOKEN: ${{ secrets.MARLEY_GITHUB_TOKEN }}
-          BUILDER_PASSCODE: ${{ secrets.BUILDER_PASSCODE }}
+          MARLEY_BUILDER_PASSCODE: ${{ secrets.BUILDER_PASSCODE }}
           MARLEY_WEBHOOK_URL: ${{ secrets.MARLEY_WEBHOOK_URL }}
         run: |
           {
@@ -53,7 +53,7 @@ jobs:
             if [ -n "$GITHUB_TOKEN" ]; then
               echo GITHUB_TOKEN
             fi
-            echo BUILDER_PASSCODE
+            echo MARLEY_BUILDER_PASSCODE
             if [ -n "$MARLEY_WEBHOOK_URL" ]; then
               echo MARLEY_WEBHOOK_URL
             fi
@@ -71,7 +71,7 @@ jobs:
           command: whoami
         env:
           GITHUB_TOKEN: ${{ secrets.MARLEY_GITHUB_TOKEN }}
-          BUILDER_PASSCODE: ${{ secrets.BUILDER_PASSCODE }}
+          MARLEY_BUILDER_PASSCODE: ${{ secrets.BUILDER_PASSCODE }}
           MARLEY_WEBHOOK_URL: ${{ secrets.MARLEY_WEBHOOK_URL }}
 
       - name: Deploy north-herb-chat

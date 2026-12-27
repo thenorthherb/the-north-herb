@@ -7,10 +7,10 @@ The workflow reads these GitHub Actions secrets:
 - `CLOUDFLARE_API_TOKEN` — required to deploy.
 - `CLOUDFLARE_ACCOUNT_ID` — required to deploy.
 - `GITHUB_TOKEN` — GitHub's workflow token; GitHub provides it automatically.
-- `BUILDER_PASSCODE` — required for chat authentication and synced to the Worker.
+- `BUILDER_PASSCODE` — GitHub repository secret required for chat authentication. The workflow stores it on the Worker as `MARLEY_BUILDER_PASSCODE`.
 - `MARLEY_WEBHOOK_URL` — optional; synced to the Worker when set.
 
-The workflow fails deployment with an error if either required Cloudflare secret or `BUILDER_PASSCODE` is missing. It syncs the built-in `GITHUB_TOKEN` and required `BUILDER_PASSCODE`; `MARLEY_WEBHOOK_URL` is synced only when set.
+The workflow fails deployment with an error if either required Cloudflare secret or `BUILDER_PASSCODE` is missing. It syncs the built-in `GITHUB_TOKEN` and required passcode under the namespaced Worker binding `MARLEY_BUILDER_PASSCODE`; `MARLEY_WEBHOOK_URL` is synced only when set.
 
 ## Add the Cloudflare secrets
 

@@ -38,7 +38,7 @@ are separate from GitHub repository secrets and are used by the running Worker:
 
 ```sh
 npx wrangler secret put GITHUB_TOKEN
-npx wrangler secret put BUILDER_PASSCODE
+npx wrangler secret put MARLEY_BUILDER_PASSCODE
 ```
 
 `MARLEY_WEBHOOK_URL` is optional; set it only if webhook delivery is needed:
