@@ -88,6 +88,22 @@ function encodeBase64(value) {
   return btoa(binary);
 }
 
+async function githubErrorResponse(response, cors) {
+  const responseText = await response.text();
+  let message = responseText;
+  try {
+    const body = JSON.parse(responseText);
+    if (body && typeof body.message === "string") message = body.message;
+  } catch {
+    // Preserve non-JSON error messages from GitHub as-is.
+  }
+  return jsonResponse(
+    response.status,
+    { error: message || response.statusText || "GitHub API request failed." },
+    cors,
+  );
+}
+
 async function applyEdit(body, env, cors) {
   if (
     !body ||
@@ -101,10 +117,6 @@ async function applyEdit(body, env, cors) {
   ) {
     return jsonResponse(400, { error: "Invalid apply request or unsafe path." }, cors);
   }
-  if (!env.GITHUB_TOKEN) {
-    return jsonResponse(503, { error: "GITHUB_TOKEN is not configured." }, cors);
-  }
-
   const apiUrl = `${GITHUB_API}/repos/${GITHUB_REPOSITORY}/contents/${body.path}`;
   const headers = {
     Accept: "application/vnd.github+json",
@@ -124,9 +136,7 @@ async function applyEdit(body, env, cors) {
     }
     sha = file.sha;
   } else if (current.status !== 404) {
-    return jsonResponse(502, {
-      error: `GitHub Contents API lookup failed (${current.status}).`,
-    }, cors);
+    return githubErrorResponse(current, cors);
   }
 
   const update = await fetch(apiUrl, {
@@ -141,9 +151,7 @@ async function applyEdit(body, env, cors) {
     signal: AbortSignal.timeout(15000),
   });
   if (!update.ok) {
-    return jsonResponse(502, {
-      error: `GitHub Contents API update failed (${update.status}).`,
-    }, cors);
+    return githubErrorResponse(update, cors);
   }
   const result = await update.json();
   const commitUrl = result.commit?.html_url;
@@ -394,17 +402,22 @@ async function askMarley(messages, env) {
 export default {
   async fetch(request, env) {
     const cors = corsHeaders(request, env);
-    if (cors === null) return jsonResponse(403, { error: "Origin not allowed." });
     if (request.method === "OPTIONS") {
+      if (cors === null) return jsonResponse(403, { error: "Origin not allowed." });
       return new Response(null, { status: 204, headers: cors });
     }
     const pathname = new URL(request.url).pathname.replace(/\/+$/, "") || "/";
     if (request.method === "POST" && pathname === "/apply") {
-      if (!env.BUILDER_PASSCODE) {
-        return jsonResponse(503, { error: "Chat authentication is not configured." }, cors);
+      if (cors === null) {
+        return jsonResponse(403, { error: "Origin not allowed." });
       }
       if (request.headers.get("X-Builder-Passcode") !== env.BUILDER_PASSCODE) {
-        return jsonResponse(401, { error: "Invalid passcode." }, cors);
+        return jsonResponse(401, { error: "Invalid passcode" }, cors);
+      }
+      if (!env.GITHUB_TOKEN) {
+        return jsonResponse(500, {
+          error: "Missing GITHUB_TOKEN secret on Cloudflare Worker north-herb-chat",
+        }, cors);
       }
 
       try {
@@ -428,6 +441,7 @@ export default {
         return jsonResponse(502, { error: message }, cors);
       }
     }
+    if (cors === null) return jsonResponse(403, { error: "Origin not allowed." });
     if (pathname !== "/" && pathname !== "/apply") {
       return jsonResponse(404, { error: "Not found." }, cors);
     }

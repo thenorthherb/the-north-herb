@@ -149,7 +149,7 @@ test("rejects unsafe apply paths before calling GitHub", async () => {
   assert.equal(upstreamCalled, false);
 });
 
-test("returns a clear error when the GitHub token is missing for apply", async () => {
+test("returns the required server error when the GitHub token is missing for apply", async () => {
   const response = await worker.fetch(
     makeRequest({
       path: "/apply",
@@ -158,9 +158,9 @@ test("returns a clear error when the GitHub token is missing for apply", async (
     { ...env, GITHUB_TOKEN: "" },
   );
 
-  assert.equal(response.status, 503);
+  assert.equal(response.status, 500);
   assert.deepEqual(await response.json(), {
-    error: "GITHUB_TOKEN is not configured.",
+    error: "Missing GITHUB_TOKEN secret on Cloudflare Worker north-herb-chat",
   });
 });
 
@@ -175,9 +175,9 @@ test("returns a clear error when the GitHub Contents API lookup fails", async ()
     env,
   );
 
-  assert.equal(response.status, 502);
+  assert.equal(response.status, 403);
   assert.deepEqual(await response.json(), {
-    error: "GitHub Contents API lookup failed (403).",
+    error: "Forbidden",
   });
 });
 
@@ -195,9 +195,9 @@ test("returns a clear error when the GitHub Contents API update fails", async ()
     env,
   );
 
-  assert.equal(response.status, 502);
+  assert.equal(response.status, 409);
   assert.deepEqual(await response.json(), {
-    error: "GitHub Contents API update failed (409).",
+    error: "Conflict",
   });
 });
 
@@ -218,6 +218,7 @@ test("requires the builder passcode for apply requests", async () => {
   );
 
   assert.equal(response.status, 401);
+  assert.deepEqual(await response.json(), { error: "Invalid passcode" });
   assert.equal(upstreamCalled, false);
 });
 

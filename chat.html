@@ -209,7 +209,8 @@ function render(){
             let data;
             try{data=JSON.parse(responseText)}catch{data=null}
             if(!response.ok||data?.ok!==true||typeof data.commitUrl!=="string"){
-              throw new Error(`Apply failed at ${applyUrl} (HTTP ${response.status}): ${responseText||response.statusText||"Empty response body."}`);
+              const detail=typeof data?.error==="string"?data.error:responseText||response.statusText||"Empty response body.";
+              throw new Error(`HTTP ${response.status}: ${detail}`);
             }
             const commitUrl=new URL(data.commitUrl);
             if(commitUrl.protocol!=="https:"||commitUrl.hostname!=="github.com"||!commitUrl.pathname.startsWith("/thenorthherb/the-north-herb/commit/"))throw new Error("Worker returned an invalid commit URL.");
@@ -221,7 +222,7 @@ function render(){
             result.replaceChildren(link);
           }catch(error){
             const message=error instanceof Error?error.message:String(error);
-            result.textContent=message.startsWith("Apply failed at ")?message:`Apply failed at ${applyUrl}: ${message}`;
+            result.textContent=`Apply failed at ${applyUrl}: ${message}`;
             apply.disabled=false;
           }
         });
