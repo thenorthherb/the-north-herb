@@ -22,16 +22,17 @@ summary{font-weight:700;color:var(--green);cursor:pointer}
 .copy-caption{justify-self:start;padding:.3rem .65rem;border-color:var(--gold);border-radius:999px;background:var(--white);color:var(--green);font-size:.85rem}
 .prompt-actions{display:flex;gap:6px;overflow-x:auto}
 .prompt-actions button{flex:0 0 auto;padding:.35rem .8rem;border-radius:999px;background:var(--white);border-color:var(--gold);color:var(--green);font-weight:700}
-form{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:.5rem;align-items:end}
+form{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:.5rem;align-items:end}
 input,textarea,button{font:inherit;padding:.55rem .7rem;border:1px solid var(--line);border-radius:10px}
 input,textarea{width:100%;background:#fff;color:var(--ink)}
 #photo{grid-column:1/-1}
 #message{min-height:70px;resize:vertical}
+#mic-status{grid-column:1/-1;font-size:.85rem}
 #send{background:var(--green);color:var(--cream);border-color:var(--green);font-weight:700}
 #new-chat{background:transparent;color:var(--cream);border:1px solid var(--gold);border-radius:8px;white-space:nowrap}
 button{cursor:pointer}
 button:disabled{opacity:.65;cursor:wait}
-@media(max-width:420px){header{align-items:flex-start}form{grid-template-columns:minmax(0,1fr) auto}#message{min-height:90px}}
+@media(max-width:420px){header{align-items:flex-start}#message{min-height:90px}}
 </style>
 </head>
 <body>
@@ -55,13 +56,15 @@ button:disabled{opacity:.65;cursor:wait}
 <form id="chat-form">
 <input id="photo" type="file" accept="image/*" aria-label="Photo">
 <textarea id="message" placeholder="Message Marley… or start with remember:" required></textarea>
+<button type="button" id="mic" aria-label="Start voice input">Mic</button>
 <button id="send" type="submit">Send</button>
+<div id="mic-status" role="status" aria-live="polite"></div>
 </form>
 </main>
 <script>
 const ENDPOINT="https://north-herb-chat.thenorthherb.workers.dev";
 const $=selector=>document.querySelector(selector);
-const passcode=$("#passcode"),memory=$("#memory"),goals=$("#goals"),log=$("#log"),photo=$("#photo"),message=$("#message"),send=$("#send");
+const passcode=$("#passcode"),memory=$("#memory"),goals=$("#goals"),log=$("#log"),photo=$("#photo"),message=$("#message"),send=$("#send"),mic=$("#mic"),micStatus=$("#mic-status");
 const defaultMemory="- The North Herb (@thenorthherb), Maine/NH/Mass.\n- Educational only • NFS • 21+.";
 let history=[];
 try{
@@ -76,6 +79,44 @@ goals.value=localStorage.getItem("tnh_agent_goals")||"";
 passcode.addEventListener("input",()=>localStorage.setItem("tnh_builder_pass",passcode.value.trim()));
 memory.addEventListener("input",()=>localStorage.setItem("tnh_agent_memory",memory.value));
 goals.addEventListener("input",()=>localStorage.setItem("tnh_agent_goals",goals.value));
+const SpeechRecognition=window.SpeechRecognition||window.webkitSpeechRecognition;
+if(!SpeechRecognition){
+  mic.disabled=true;
+  micStatus.textContent="Voice input is not supported in this browser.";
+}else{
+  const recognition=new SpeechRecognition();
+  let listening=false;
+  recognition.lang="en-US";
+  recognition.interimResults=false;
+  recognition.continuous=false;
+  recognition.addEventListener("start",()=>{
+    listening=true;
+    mic.textContent="Stop";
+    mic.setAttribute("aria-label","Stop voice input");
+    micStatus.textContent="Listening… Speak now.";
+  });
+  recognition.addEventListener("end",()=>{
+    listening=false;
+    mic.textContent="Mic";
+    mic.setAttribute("aria-label","Start voice input");
+  });
+  recognition.addEventListener("result",event=>{
+    const transcript=event.results[0][0].transcript.trim();
+    if(transcript){
+      message.value+=(message.value.trim()?" ":"")+transcript;
+      message.focus();
+      micStatus.textContent="Voice input added.";
+    }
+  });
+  recognition.addEventListener("error",event=>{
+    micStatus.textContent="Voice input error: "+event.error;
+  });
+  mic.addEventListener("click",()=>{
+    if(listening){recognition.stop();return}
+    micStatus.textContent="";
+    try{recognition.start()}catch(error){micStatus.textContent="Could not start voice input: "+error.message}
+  });
+}
 function saveHistory(){localStorage.setItem("tnh_marley",JSON.stringify(history))}
 function render(){
   log.replaceChildren();
