@@ -67,7 +67,7 @@ button:disabled{opacity:.65;cursor:wait}
 </form>
 </main>
 <script>
-const ENDPOINT="https://north-herb-chat.thenorthherb.workers.dev";
+const WORKER_URL="https://north-herb-chat.thenorthherb.workers.dev";
 const $=selector=>document.querySelector(selector);
 const passcode=$("#passcode"),memory=$("#memory"),goals=$("#goals"),log=$("#log"),photo=$("#photo"),message=$("#message"),send=$("#send"),mic=$("#mic"),micStatus=$("#mic-status");
 const defaultMemory="- The North Herb (@thenorthherb), Maine/NH/Mass.\n- Educational only • NFS • 21+.";
@@ -194,12 +194,13 @@ function render(){
         result.className="apply-result";
         result.setAttribute("role","status");
         result.setAttribute("aria-live","polite");
+        const applyUrl=new URL("/apply",WORKER_URL).toString();
         apply.addEventListener("click",async()=>{
           if(!window.confirm(`Apply this change to ${edit.path}?\n\nCommit message: ${edit.message}`))return;
           apply.disabled=true;
           result.textContent="Applying…";
           try{
-            const response=await fetch(ENDPOINT+"/apply",{
+            const response=await fetch(applyUrl,{
               method:"POST",
               headers:{"Content-Type":"application/json","X-Builder-Passcode":passcode.value.trim()},
               body:JSON.stringify(edit)
@@ -208,7 +209,7 @@ function render(){
             let data;
             try{data=JSON.parse(responseText)}catch{data=null}
             if(!response.ok||data?.ok!==true||typeof data.commitUrl!=="string"){
-              throw new Error(`Apply request failed (HTTP ${response.status}): ${responseText||response.statusText||"Empty response body."}`);
+              throw new Error(`Apply failed at ${applyUrl} (HTTP ${response.status}): ${responseText||response.statusText||"Empty response body."}`);
             }
             const commitUrl=new URL(data.commitUrl);
             if(commitUrl.protocol!=="https:"||commitUrl.hostname!=="github.com"||!commitUrl.pathname.startsWith("/thenorthherb/the-north-herb/commit/"))throw new Error("Worker returned an invalid commit URL.");
@@ -219,7 +220,8 @@ function render(){
             link.textContent="Live commit: "+commitUrl.href;
             result.replaceChildren(link);
           }catch(error){
-            result.textContent="Error: "+error.message;
+            const message=error instanceof Error?error.message:String(error);
+            result.textContent=message.startsWith("Apply failed at ")?message:`Apply failed at ${applyUrl}: ${message}`;
             apply.disabled=false;
           }
         });
@@ -295,7 +297,7 @@ $("#chat-form").addEventListener("submit",async event=>{
     const image=file?await imageBytes(file):null;
     const system={role:"system",content:"You are Marley, a warm, loyal, witty co-founder partner for The North Herb (@thenorthherb), serving Maine, New Hampshire, and Massachusetts. Keep the standard: Educational only • NFS • 21+. Use plain 8th-grade English. Answer first, then give short numbered phone steps when steps help. Whenever the user asks to update the website or update yourself (chat.html), provide a short plain-English explanation and exactly one fenced JSON block tagged apply-edit. The block must contain {\"path\":\"...\",\"message\":\"...\",\"content\":\"...full file content...\"} with the complete contents of one allowed file: index.html, article.html, chat.html, posts.json, or posts/<slug>.md. Do not claim changes are live; the user must approve them with Apply to site.\n\nSaved memory:\n"+memory.value+"\n\nGoals & Watchlist:\n"+goals.value};
     const messages=[system,...history.filter(item=>item!==pending).slice(-8)];
-    const response=await fetch(ENDPOINT,{method:"POST",headers:{"Content-Type":"application/json","X-Builder-Passcode":key},body:JSON.stringify({messages,image})});
+    const response=await fetch(WORKER_URL,{method:"POST",headers:{"Content-Type":"application/json","X-Builder-Passcode":key},body:JSON.stringify({messages,image})});
     const result=await response.json();
     if(!response.ok)throw new Error(result.error||response.statusText||"Request failed");
     pending.content=typeof result.reply==="string"?result.reply:"Marley returned no reply.";
