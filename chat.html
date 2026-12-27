@@ -142,6 +142,19 @@ function render(){
         }
       });
       bubble.append(copy);
+      const save=document.createElement("button");
+      save.type="button";
+      save.textContent="Save to memory";
+      save.style.cssText="margin:6px 0 0 6px;padding:4px 10px;font-size:12px";
+      save.addEventListener("click",()=>{
+        const line=item.content.split("\n")[0].slice(0,140);
+        if(!line)return;
+        memory.value=(memory.value.trim()+"\n- "+line).trim();
+        localStorage.setItem("tnh_agent_memory",memory.value);
+        save.textContent="Saved!";
+        setTimeout(()=>{save.textContent="Save to memory"},1200);
+      });
+      bubble.append(save);
     }
     log.append(bubble);
   }
