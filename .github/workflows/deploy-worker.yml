@@ -1,0 +1,47 @@
+name: Deploy Marley Worker
+
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - "worker/**"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Select Worker secrets to sync
+        id: worker-secrets
+        env:
+          MARLEY_WEBHOOK_URL: ${{ secrets.MARLEY_WEBHOOK_URL }}
+        run: |
+          {
+            echo 'names<<EOF'
+            echo GITHUB_TOKEN
+            echo BUILDER_PASSCODE
+            if [ -n "$MARLEY_WEBHOOK_URL" ]; then
+              echo MARLEY_WEBHOOK_URL
+            fi
+            echo EOF
+          } >> "$GITHUB_OUTPUT"
+
+      - name: Deploy Worker
+        uses: cloudflare/wrangler-action@v3
+        with:
+          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          workingDirectory: worker
+          secrets: ${{ steps.worker-secrets.outputs.names }}
+          command: deploy
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          BUILDER_PASSCODE: ${{ secrets.BUILDER_PASSCODE }}
+          MARLEY_WEBHOOK_URL: ${{ secrets.MARLEY_WEBHOOK_URL }}
