@@ -9,3 +9,6 @@ ALLOWED_ORIGINS = "https://thenorthherb.github.io"
 
 [observability]
 enabled = true
+
+[ai]
+binding = "AI"
