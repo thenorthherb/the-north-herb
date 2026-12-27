@@ -1,0 +1,150 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="theme-color" content="#173d2b">
+  <title>Live AI Builder Chat — The North Herb</title>
+  <style>
+    :root {
+      --cream: #f7f2e7;
+      --green: #173d2b;
+      --gold: #b8923a;
+      --ink: #243329;
+      --line: #ddd5c4;
+      --white: #fffdf8;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background: var(--cream);
+      color: var(--ink);
+      font: 16px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif;
+    }
+    header {
+      padding: 1rem 1.25rem;
+      background: var(--green);
+      color: var(--cream);
+      border-bottom: 3px solid var(--gold);
+    }
+    header h1 { margin: 0; font-family: Georgia, serif; font-size: 1.25rem; }
+    main {
+      width: min(100% - 1.5rem, 760px);
+      margin: 1rem auto 2rem;
+      display: grid;
+      gap: .85rem;
+    }
+    .bar, .composer {
+      display: flex;
+      gap: .5rem;
+      flex-wrap: wrap;
+    }
+    #log {
+      min-height: 300px;
+      max-height: 58vh;
+      overflow-y: auto;
+      padding: 1rem;
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      background: var(--white);
+      display: grid;
+      gap: .75rem;
+      align-content: start;
+    }
+    .msg {
+      padding: .7rem .85rem;
+      border-radius: 10px;
+      white-space: pre-wrap;
+      overflow-wrap: anywhere;
+      font-size: .92rem;
+    }
+    .user { background: #e8efe9; justify-self: end; max-width: 90%; }
+    .assistant { background: #f5efe0; border-left: 3px solid var(--gold); }
+    input, textarea, button {
+      font: inherit;
+      padding: .6rem .75rem;
+      border: 1px solid var(--line);
+      border-radius: 10px;
+    }
+    #passcode { flex: 1 1 200px; background: #fff; }
+    #prompt { flex: 1 1 260px; min-height: 56px; background: #fff; }
+    button {
+      background: var(--green);
+      color: var(--cream);
+      border-color: var(--green);
+      font-weight: 700;
+      cursor: pointer;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>The North Herb — Live AI Builder Chat</h1>
+  </header>
+
+  <main>
+    <div class="bar">
+      <input id="passcode" type="password" placeholder="Enter your private builder passcode">
+    </div>
+
+    <div id="log" aria-live="polite"></div>
+
+    <form class="composer" id="form">
+      <textarea id="prompt" placeholder="Ask for a new article, CSS tweak, or homepage update..." required></textarea>
+      <button type="submit" id="send">Send</button>
+    </form>
+  </main>
+
+  <script>
+    const WORKER_URL = "https://north-herb-chat.thenorthherb.workers.dev";
+    const history = [];
+    const log = document.querySelector("#log");
+    const form = document.querySelector("#form");
+    const promptBox = document.querySelector("#prompt");
+    const passcodeBox = document.querySelector("#passcode");
+    const sendBtn = document.querySelector("#send");
+
+    function addBubble(role, text) {
+      const div = document.createElement("div");
+      div.className = `msg ${role}`;
+      div.textContent = text;
+      log.append(div);
+      log.scrollTop = log.scrollHeight;
+      return div;
+    }
+
+    form.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const text = promptBox.value.trim();
+      const passcode = passcodeBox.value.trim();
+      if (!text || !passcode) return;
+
+      promptBox.value = "";
+      sendBtn.disabled = true;
+      history.push({ role: "user", content: text });
+      addBubble("user", text);
+      const pending = addBubble("assistant", "Thinking...");
+
+      try {
+        const res = await fetch(WORKER_URL, {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            "X-Builder-Passcode": passcode
+          },
+          body: JSON.stringify({ messages: history })
+        });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.error || `HTTP ${res.status}`);
+        pending.textContent = data.reply;
+        history.push({ role: "assistant", content: data.reply });
+      } catch (err) {
+        pending.textContent = `Error: ${err.message}`;
+      } finally {
+        sendBtn.disabled = false;
+      }
+    });
+  </script>
+</body>
+</html>
