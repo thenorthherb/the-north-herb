@@ -147,6 +147,13 @@ $("#chat-form").addEventListener("submit",async event=>{
     const note=text.replace(/^remember:\s*/i,"").trim();
     if(note){memory.value+=(memory.value.trim()?"\n":"")+"- "+note;localStorage.setItem("tnh_agent_memory",memory.value)}
   }
+  if(/^forget:/i.test(text)){
+    const drop=text.replace(/^forget:\s*/i,"").trim().toLowerCase();
+    if(drop){
+      memory.value=memory.value.split("\n").filter(line=>!line.toLowerCase().includes(drop)).join("\n");
+      localStorage.setItem("tnh_agent_memory",memory.value);
+    }
+  }
   if(/^goal:/i.test(text)){
     const note=text.replace(/^goal:\s*/i,"").trim();
     if(note){goals.value+=(goals.value.trim()?"\n":"")+"- "+note;localStorage.setItem("tnh_agent_goals",goals.value)}
