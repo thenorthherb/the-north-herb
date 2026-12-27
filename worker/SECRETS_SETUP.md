@@ -7,10 +7,10 @@ The workflow reads these GitHub Actions secrets:
 - `CLOUDFLARE_API_TOKEN` — required to deploy.
 - `CLOUDFLARE_ACCOUNT_ID` — required to deploy.
 - `GITHUB_TOKEN` — GitHub's workflow token; GitHub provides it automatically.
-- `BUILDER_PASSCODE` — synced to the Worker when set.
+- `BUILDER_PASSCODE` — required for chat authentication and synced to the Worker.
 - `MARLEY_WEBHOOK_URL` — optional; synced to the Worker when set.
 
-The workflow skips deployment with a notice if either required Cloudflare secret is missing. It syncs `GITHUB_TOKEN`, `BUILDER_PASSCODE`, and `MARLEY_WEBHOOK_URL` only when their values are available.
+The workflow skips deployment with a notice if either required Cloudflare secret or `BUILDER_PASSCODE` is missing. It syncs the built-in `GITHUB_TOKEN` and required `BUILDER_PASSCODE`; `MARLEY_WEBHOOK_URL` is synced only when set.
 
 ## Add the Cloudflare secrets
 
@@ -19,6 +19,6 @@ The workflow skips deployment with a notice if either required Cloudflare secret
 3. For `CLOUDFLARE_ACCOUNT_ID`, open **Workers & Pages** in Cloudflare and copy the **Account ID** from the overview sidebar. Paste it as the secret value in GitHub.
 4. Save each secret with the exact name shown above.
 
-## Add Worker-specific values if needed
+## Add Worker-specific secrets
 
-Use the same **Settings → Secrets and variables → Actions → New repository secret** page to add `BUILDER_PASSCODE` with the passcode used by the Worker, and `MARLEY_WEBHOOK_URL` with the webhook URL if that integration is enabled. These values are not provided by Cloudflare. Do not create or paste a `GITHUB_TOKEN`; GitHub Actions supplies it for the workflow.
+Use the same **Settings → Secrets and variables → Actions → New repository secret** page to add `BUILDER_PASSCODE` with the passcode used by the Worker. Add `MARLEY_WEBHOOK_URL` only if that integration is enabled. These values are not provided by Cloudflare. Do not create or paste a `GITHUB_TOKEN`; GitHub Actions supplies it for the workflow.
