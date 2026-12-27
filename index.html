@@ -1,0 +1,344 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#173d2b">
+  <meta name="description" content="News, genetics, and educational guides from The North Herb.">
+  <title>The North Herb — @thenorthherb</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --cream: #f7f2e7;
+      --green: #173d2b;
+      --gold: #b8923a;
+      --ink: #243329;
+      --muted: #687268;
+      --line: #ddd5c4;
+      --white: #fffdf8;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      background: var(--cream);
+      color: var(--ink);
+      font: 16px/1.55 system-ui, -apple-system, "Segoe UI", sans-serif;
+    }
+
+    a { color: inherit; }
+
+    .site-header {
+      padding: 1rem 1.25rem;
+      background: var(--green);
+      color: var(--cream);
+    }
+
+    .header-inner, main, .site-footer {
+      width: min(100% - 2rem, 1100px);
+      margin-inline: auto;
+    }
+
+    .brand {
+      color: inherit;
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: 1.35rem;
+      font-weight: 700;
+      text-decoration: none;
+    }
+
+    .handle {
+      margin: .15rem 0 0;
+      color: #e4d9bd;
+      font-size: .9rem;
+    }
+
+    main { padding-block: 2rem 3rem; }
+
+    .intro {
+      max-width: 680px;
+      margin-bottom: 1.75rem;
+    }
+
+    h1, h2, h3 {
+      color: var(--green);
+      font-family: Georgia, "Times New Roman", serif;
+      line-height: 1.2;
+    }
+
+    h1 { margin: 0 0 .6rem; font-size: clamp(2rem, 7vw, 3.3rem); }
+    .intro p { margin: 0; color: var(--muted); }
+
+    .filters {
+      display: grid;
+      gap: 1rem;
+      margin-bottom: 1.5rem;
+      padding: 1rem;
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      background: var(--white);
+    }
+
+    .filter-group { min-width: 0; }
+    .filter-label {
+      display: block;
+      margin-bottom: .5rem;
+      color: var(--green);
+      font-size: .8rem;
+      font-weight: 700;
+      letter-spacing: .06em;
+      text-transform: uppercase;
+    }
+
+    .category-options {
+      display: flex;
+      flex-wrap: wrap;
+      gap: .5rem;
+    }
+
+    button, select {
+      min-height: 44px;
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      background: var(--white);
+      color: var(--green);
+      font: inherit;
+    }
+
+    button {
+      padding: .55rem .9rem;
+      cursor: pointer;
+    }
+
+    button[aria-pressed="true"] {
+      border-color: var(--green);
+      background: var(--green);
+      color: var(--cream);
+    }
+
+    select {
+      width: 100%;
+      padding: .55rem 2.25rem .55rem .85rem;
+      border-radius: 10px;
+    }
+
+    button:focus-visible, select:focus-visible, a:focus-visible {
+      outline: 3px solid var(--gold);
+      outline-offset: 3px;
+    }
+
+    .results-note {
+      min-height: 1.5em;
+      margin: 0 0 .75rem;
+      color: var(--muted);
+      font-size: .9rem;
+    }
+
+    .posts-grid {
+      display: grid;
+      gap: 1rem;
+    }
+
+    .post-card {
+      display: flex;
+      flex-direction: column;
+      min-height: 220px;
+      padding: 1.2rem;
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      background: var(--white);
+    }
+
+    .post-meta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: .4rem .65rem;
+      align-items: center;
+      margin-bottom: .6rem;
+      color: var(--muted);
+      font-size: .82rem;
+    }
+
+    .tag {
+      padding: .12rem .55rem;
+      border-radius: 999px;
+      background: #eee5d0;
+      color: var(--green);
+      font-weight: 700;
+    }
+
+    .post-card h2 { margin: 0 0 .55rem; font-size: 1.35rem; }
+    .post-card p { margin: 0 0 1rem; color: var(--muted); }
+    .read-link { margin-top: auto; color: var(--green); font-weight: 700; text-decoration-color: var(--gold); text-underline-offset: 3px; }
+
+    .empty-state, .error-state {
+      padding: 1.25rem;
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      background: var(--white);
+    }
+
+    .error-state { color: #8a2e24; }
+
+    .site-footer {
+      padding-block: 1.25rem 2rem;
+      border-top: 1px solid var(--line);
+      color: var(--muted);
+      font-size: .9rem;
+      text-align: center;
+    }
+
+    @media (min-width: 640px) {
+      .site-header { padding-inline: 2rem; }
+      main { padding-block: 3rem 4rem; }
+      .filters { grid-template-columns: 1fr minmax(190px, 240px); align-items: end; }
+      .posts-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+
+    @media (min-width: 900px) {
+      .posts-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    }
+  </style>
+</head>
+<body>
+  <header class="site-header">
+    <div class="header-inner">
+      <a class="brand" href="index.html">The North Herb</a>
+      <p class="handle">@thenorthherb</p>
+    </div>
+  </header>
+
+  <main>
+    <section class="intro" aria-labelledby="page-title">
+      <h1 id="page-title">Field notes from the North</h1>
+      <p>Regional news, genetics, and practical educational guides for curious readers.</p>
+    </section>
+
+    <section class="filters" aria-label="Filter articles">
+      <div class="filter-group">
+        <span class="filter-label" id="category-label">Category</span>
+        <div class="category-options" role="group" aria-labelledby="category-label">
+          <button type="button" data-category="All" aria-pressed="true">All</button>
+          <button type="button" data-category="News" aria-pressed="false">News</button>
+          <button type="button" data-category="Genetics" aria-pressed="false">Genetics</button>
+          <button type="button" data-category="Guides" aria-pressed="false">Guides</button>
+        </div>
+      </div>
+
+      <div class="filter-group">
+        <label class="filter-label" for="state-filter">State</label>
+        <select id="state-filter">
+          <option value="All States">All States</option>
+          <option value="Maine">Maine</option>
+          <option value="New Hampshire">New Hampshire</option>
+          <option value="Mass">Mass</option>
+        </select>
+      </div>
+    </section>
+
+    <p class="results-note" id="results-note" aria-live="polite"></p>
+    <section class="posts-grid" id="posts-list" aria-label="Articles"></section>
+  </main>
+
+  <footer class="site-footer">Educational only • NFS • 21+</footer>
+
+  <script>
+    (() => {
+      const list = document.querySelector("#posts-list");
+      const note = document.querySelector("#results-note");
+      const stateFilter = document.querySelector("#state-filter");
+      const categoryButtons = [...document.querySelectorAll("[data-category]")];
+      let posts = [];
+      let activeCategory = "All";
+
+      const requiredFields = ["title", "date", "category", "state", "summary", "url"];
+      const allowedCategories = new Set(["News", "Genetics", "Guides"]);
+      const allowedStates = new Set(["Maine", "New Hampshire", "Mass"]);
+
+      function makeCard(post) {
+        const article = document.createElement("article");
+        article.className = "post-card";
+
+        const meta = document.createElement("div");
+        meta.className = "post-meta";
+
+        const category = document.createElement("span");
+        category.className = "tag";
+        category.textContent = post.category;
+
+        const state = document.createElement("span");
+        state.textContent = post.state;
+
+        const time = document.createElement("time");
+        time.dateTime = post.date;
+        time.textContent = post.date;
+
+        meta.append(category, state, time);
+
+        const heading = document.createElement("h2");
+        heading.textContent = post.title;
+
+        const summary = document.createElement("p");
+        summary.textContent = post.summary;
+
+        const link = document.createElement("a");
+        link.className = "read-link";
+        link.href = post.url;
+        link.textContent = "Read article";
+
+        article.append(meta, heading, summary, link);
+        return article;
+      }
+
+      function render() {
+        const selectedState = stateFilter.value;
+        const filtered = posts.filter((post) =>
+          (activeCategory === "All" || post.category === activeCategory) &&
+          (selectedState === "All States" || post.state === selectedState)
+        );
+
+        list.replaceChildren();
+        if (filtered.length === 0) {
+          const empty = document.createElement("p");
+          empty.className = "empty-state";
+          empty.textContent = "No articles match those filters.";
+          list.append(empty);
+        } else {
+          list.append(...filtered.map(makeCard));
+        }
+
+        note.textContent = `${filtered.length} ${filtered.length === 1 ? "article" : "articles"}`;
+      }
+
+      categoryButtons.forEach((button) => {
+        button.addEventListener("click", () => {
+          activeCategory = button.dataset.category;
+          categoryButtons.forEach((item) => {
+            item.setAttribute("aria-pressed", String(item === button));
+          });
+          render();
+        });
+      });
+
+      stateFilter.addEventListener("change", render);
+
+      fetch("posts.json")
+        .then((response) => {
+          if (!response.ok) throw new Error(`Could not load posts.json (${response.status})`);
+          return response.json();
+        })
+        .then((data) => {
+          if (!Array.isArray(data) || data.some((post) =>
+            !post || requiredFields.some((field) => typeof post[field] !== "string") ||
+            !allowedCategories.has(post.category) || !allowedStates.has(post.state)
+          )) {
+            throw new Error("posts.json must be an array of valid article entries.");
+          }
+          posts = data;
+          render();
+        })
+        .catch((error) => {
+          list.replaceChildren();
+          const message = document.createElement("p");
+          message.className = "error-state";
