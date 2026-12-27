@@ -18,7 +18,10 @@ summary{font-weight:700;color:var(--green);cursor:pointer}
 #log{min-height:280px;max-height:55vh;overflow-y:auto;display:grid;gap:.65rem;align-content:start}
 .message{padding:.7rem .85rem;border-radius:10px;white-space:pre-wrap;overflow-wrap:anywhere;font-size:.92rem}
 .user{background:#e8efe9;justify-self:end;max-width:90%}
-.assistant{background:#f5efe0;border-left:3px solid var(--gold)}
+.assistant{background:#f5efe0;border-left:3px solid var(--gold);display:grid;gap:.5rem}
+.copy-caption{justify-self:start;padding:.3rem .65rem;border-color:var(--gold);border-radius:999px;background:var(--white);color:var(--green);font-size:.85rem}
+.prompt-actions{display:flex;justify-content:flex-end}
+#ig-post{padding:.35rem .8rem;border-radius:999px;background:var(--white);border-color:var(--gold);color:var(--green);font-weight:700}
 form{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:.5rem;align-items:end}
 input,textarea,button{font:inherit;padding:.55rem .7rem;border:1px solid var(--line);border-radius:10px}
 input,textarea{width:100%;background:#fff;color:var(--ink)}
@@ -42,6 +45,7 @@ button:disabled{opacity:.65;cursor:wait}
 </div>
 </details>
 <div id="log" role="log" aria-live="polite"></div>
+<div class="prompt-actions"><button type="button" id="ig-post">IG Post</button></div>
 <form id="chat-form">
 <input id="photo" type="file" accept="image/*" aria-label="Photo">
 <textarea id="message" placeholder="Message Marley… or start with remember:" required></textarea>
@@ -70,12 +74,34 @@ function render(){
   for(const item of history){
     const bubble=document.createElement("div");
     bubble.className="message "+(item.role==="user"?"user":"assistant");
-    bubble.textContent=item.content;
+    const content=document.createElement("div");
+    content.textContent=item.content;
+    bubble.append(content);
+    if(item.role==="assistant"&&item.content!=="Thinking…"){
+      const copy=document.createElement("button");
+      copy.type="button";
+      copy.className="copy-caption";
+      copy.textContent="Copy caption";
+      copy.addEventListener("click",async()=>{
+        try{
+          await navigator.clipboard.writeText(item.content);
+          copy.textContent="Copied!";
+        }catch(error){
+          copy.textContent="Copy failed";
+          copy.title=error.message||"Clipboard access was denied.";
+        }
+      });
+      bubble.append(copy);
+    }
     log.append(bubble);
   }
   log.scrollTop=log.scrollHeight;
 }
 render();
+$("#ig-post").addEventListener("click",()=>{
+  message.value="Write one Instagram caption as Marley (plain text, 5-8 Northeast hashtags, ending with Educational only • NFS • 21+).";
+  message.focus();
+});
 $("#new-chat").addEventListener("click",()=>{
   localStorage.removeItem("tnh_marley");
   history=[];
