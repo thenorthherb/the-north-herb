@@ -1,0 +1,26 @@
+[
+  {
+    "title": "New Hampshire Legalization Vote Watch",
+    "date": "2026-12-27",
+    "category": "News",
+    "state": "New Hampshire",
+    "summary": "Tracking where the latest Concord vote stands this session.",
+    "url": "article.html?post=nh-vote-watch.md"
+  },
+  {
+    "title": "Cold-Climate Cultivar Notes for Northern Gardens",
+    "date": "2026-12-26",
+    "category": "Genetics",
+    "state": "Maine",
+    "summary": "Short-season traits built for crisp September nights.",
+    "url": "article.html?post=cold-climate-cultivars.md"
+  },
+  {
+    "title": "Low-Stress Training Basics in Small Spaces",
+    "date": "2026-12-25",
+    "category": "Guides",
+    "state": "Mass",
+    "summary": "Keeping canopy height even with simple wire ties.",
+    "url": "article.html?post=lst-small-spaces.md"
+  }
+]
