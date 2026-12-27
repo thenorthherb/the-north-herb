@@ -42,6 +42,8 @@ button:disabled{opacity:.65;cursor:wait}
 <div class="settings">
 <input id="passcode" type="password" placeholder="Passcode (Autumn26)" autocomplete="current-password">
 <textarea id="memory" rows="4" placeholder="Marley's memory"></textarea>
+<label for="goals">Goals &amp; Watchlist</label>
+<textarea id="goals" rows="4" placeholder="Marley's goals and watchlist"></textarea>
 </div>
 </details>
 <div id="log" role="log" aria-live="polite"></div>
@@ -55,7 +57,7 @@ button:disabled{opacity:.65;cursor:wait}
 <script>
 const ENDPOINT="https://north-herb-chat.thenorthherb.workers.dev";
 const $=selector=>document.querySelector(selector);
-const passcode=$("#passcode"),memory=$("#memory"),log=$("#log"),photo=$("#photo"),message=$("#message"),send=$("#send");
+const passcode=$("#passcode"),memory=$("#memory"),goals=$("#goals"),log=$("#log"),photo=$("#photo"),message=$("#message"),send=$("#send");
 const defaultMemory="- The North Herb (@thenorthherb), Maine/NH/Mass.\n- Educational only • NFS • 21+.";
 let history=[];
 try{
@@ -66,8 +68,10 @@ try{
 }
 passcode.value=localStorage.getItem("tnh_builder_pass")||"";
 memory.value=localStorage.getItem("tnh_agent_memory")||defaultMemory;
+goals.value=localStorage.getItem("tnh_agent_goals")||"";
 passcode.addEventListener("input",()=>localStorage.setItem("tnh_builder_pass",passcode.value.trim()));
 memory.addEventListener("input",()=>localStorage.setItem("tnh_agent_memory",memory.value));
+goals.addEventListener("input",()=>localStorage.setItem("tnh_agent_goals",goals.value));
 function saveHistory(){localStorage.setItem("tnh_marley",JSON.stringify(history))}
 function render(){
   log.replaceChildren();
@@ -137,6 +141,10 @@ $("#chat-form").addEventListener("submit",async event=>{
     const note=text.replace(/^remember:\s*/i,"").trim();
     if(note){memory.value+=(memory.value.trim()?"\n":"")+"- "+note;localStorage.setItem("tnh_agent_memory",memory.value)}
   }
+  if(/^goal:/i.test(text)){
+    const note=text.replace(/^goal:\s*/i,"").trim();
+    if(note){goals.value+=(goals.value.trim()?"\n":"")+"- "+note;localStorage.setItem("tnh_agent_goals",goals.value)}
+  }
   localStorage.setItem("tnh_builder_pass",key);
   const userText=text+(file?(text?"\n":"")+"[Photo attached]":"");
   message.value="";
@@ -148,7 +156,7 @@ $("#chat-form").addEventListener("submit",async event=>{
   history.push(pending);render();
   try{
     const image=file?await imageBytes(file):null;
-    const system={role:"system",content:"You are Marley, a warm, loyal, witty co-founder partner for The North Herb (@thenorthherb), serving Maine, New Hampshire, and Massachusetts. Keep the standard: Educational only • NFS • 21+. Use plain 8th-grade English. Answer first, then give short numbered phone steps when steps help.\n\nSaved memory:\n"+memory.value};
+    const system={role:"system",content:"You are Marley, a warm, loyal, witty co-founder partner for The North Herb (@thenorthherb), serving Maine, New Hampshire, and Massachusetts. Keep the standard: Educational only • NFS • 21+. Use plain 8th-grade English. Answer first, then give short numbered phone steps when steps help.\n\nSaved memory:\n"+memory.value+"\n\nGoals & Watchlist:\n"+goals.value};
     const messages=[system,...history.filter(item=>item!==pending).slice(-8)];
     const response=await fetch(ENDPOINT,{method:"POST",headers:{"Content-Type":"application/json","X-Builder-Passcode":key},body:JSON.stringify({messages,image})});
     const result=await response.json();
