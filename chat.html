@@ -1,1 +1,88 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>AI Partner — The North Herb</title>
+<style>
+:root{--c:#f7f2e7;--g:#173d2b;--au:#b8923a;--i:#243329;--l:#ddd5c4;--w:#fffdf8}
+*{box-sizing:border-box}
+body{margin:0;background:var(--c);color:var(--i);font:16px/1.5 system-ui,sans-serif}
+header{padding:1rem;background:var(--g);color:var(--c);border-bottom:3px solid var(--au);display:flex;justify-content:space-between;align-items:center}
+h1{margin:0;font:700 1.1rem Georgia,serif}
+main{width:min(100% - 1.5rem,760px);margin:.8rem auto 2rem;display:grid;gap:.7rem}
+details,#log{background:var(--w);border:1px solid var(--l);border-radius:12px;padding:.75rem}
+summary{font-weight:700;color:var(--g);cursor:pointer}
+.d{display:grid;gap:.5rem;margin-top:.6rem}
+.skills{display:flex;gap:.4rem;overflow-x:auto}
+.skills button,.hdr{background:var(--w);color:var(--g);border:1px solid var(--au);border-radius:999px;padding:.35rem .7rem;font-size:.8rem;white-space:nowrap}
+.hdr{background:transparent;color:var(--c);border-radius:8px}
+#log{min-height:280px;max-height:55vh;overflow-y:auto;display:grid;gap:.65rem;align-content:start}
+.m{padding:.7rem .85rem;border-radius:10px;white-space:pre-wrap;overflow-wrap:anywhere;font-size:.92rem;display:grid;gap:.45rem}
+.u{background:#e8efe9;justify-self:end;max-width:90%}
+.a{background:#f5efe0;border-left:3px solid var(--au)}
+.cp{justify-self:start;background:var(--g);color:var(--c);border:0;border-radius:6px;padding:.3rem .6rem;font-size:.78rem}
+form{display:flex;gap:.5rem}
+input,textarea,button{font:inherit;padding:.55rem .7rem;border:1px solid var(--l);border-radius:10px}
+input,textarea{width:100%;background:#fff}
+#p{flex:1;min-height:52px}
+#s{background:var(--g);color:var(--c);border-color:var(--g);font-weight:700}
+</style>
+</head>
+<body>
+<header><h1>The North Herb — AI Partner</h1><button type="button" class="hdr" id="clr">New chat</button></header>
+<main>
+<details><summary>Memory, Goals &amp; Passcode</summary><div class="d">
+<input id="pw" type="password" placeholder="Passcode (saved on phone)">
+<textarea id="mem" rows="3" placeholder="Memory notes"></textarea>
+<textarea id="gl" rows="2" placeholder="Goals &amp; Watchlist"></textarea>
+</div></details>
+<div class="skills">
+<button type="button" data-q="Write a new story + posts.json entry as a ready-to-paste Copilot command.">New Story</button>
+<button type="button" data-q="Pick my best next goal step and give a backup plan if it hits a snag.">Next Goal Step</button>
+<button type="button" data-q="Suggest a mobile layout upgrade using inline CSS only.">Layout Upgrade</button>
+<button type="button" data-q="Plan a Mon/Wed/Fri content brief for Marley, Velvet Fox, and Lens.">Weekly Brief</button>
+</div>
+<div id="log"></div>
+<form id="f"><textarea id="p" placeholder="Ask anything, or start with remember: / goal:" required></textarea><button id="s">Send</button></form>
+</main>
+<script>
+const URL="https://workers.dev";
+const $=q=>document.querySelector(q),pw=$("#pw"),mem=$("#mem"),gl=$("#gl"),log=$("#log"),p=$("#p"),s=$("#s");
+pw.value=localStorage.tnh_builder_pass||"";
+mem.value=localStorage.tnh_agent_memory||"- The North Herb (@thenorthherb), Maine/NH/Mass.\n- Educational only • NFS • 21+.\n- Mon/Wed/Fri crew: Marley, Velvet Fox, Lens.";
+gl.value=localStorage.tnh_agent_goals||"- Publish daily posts/*.md + posts.json updates.";
+pw.oninput=()=>localStorage.tnh_builder_pass=pw.value.trim();
+mem.oninput=()=>localStorage.tnh_agent_memory=mem.value;
+gl.oninput=()=>localStorage.tnh_agent_goals=gl.value;
+document.querySelectorAll("[data-q]").forEach(b=>b.onclick=()=>{p.value=b.dataset.q;p.focus()});
+const h=[];
+function add(r,t,cp){
+  const d=document.createElement("div"),b=document.createElement("div");
+  d.className="m "+(r==="user"?"u":"a");b.textContent=t;d.append(b);
+  if(cp){
+    const c=document.createElement("button");c.type="button";c.className="cp";c.textContent="Copy reply";
+    c.onclick=async()=>{const m=b.textContent.match(/```[\w-]*\n([\s\(\S\)]*?)```/);await navigator.clipboard.writeText(m?m[1].trim():b.textContent);c.textContent=m?"Copied code!":"Copied!";setTimeout(()=>c.textContent="Copy reply",1400)};
+    d.append(c);
+  }
+  log.append(d);log.scrollTop=log.scrollHeight;return {d,b};
+}
+$("#clr").onclick=()=>{h.length=0;log.replaceChildren()};
+$("#f").onsubmit=async e=>{
+  e.preventDefault();const t=p.value.trim(),k=pw.value.trim();if(!t||!k)return;
+  if(/^(remember|note):/i.test(t)){mem.value+="\n- "+t.replace(/^[^:]+:\s*/,"");localStorage.tnh_agent_memory=mem.value}
+  if(/^(goal|watch):/i.test(t)){gl.value+="\n- "+t.replace(/^[^:]+:\s*/,"");localStorage.tnh_agent_goals=gl.value}
+  localStorage.tnh_builder_pass=k;p.value="";s.disabled=true;h.push({role:"user",content:t});add("user",t);
+  const w=add("assistant","Thinking...");
+  const sys={role:"system",content:"Answer first in plain 8th-grade English with short numbered phone steps, backup plans if blocked, and complete inline-CSS Copilot commands for thenorthherb/the-north-herb (main). Colors: #f7f2e7, #173d2b, #b8923a.\nMemory:\n"+mem.value+"\nGoals:\n"+gl.value};
+  try{
+    const r=await fetch(URL,{method:"POST",headers:{"Content-Type":"application/json","X-Builder-Passcode":k},body:JSON.stringify({messages:[sys,...h.slice(-10)]})});
+    const j=await r.json();if(!r.ok)throw new Error(j.error||r.status);
+    w.d.remove();add("assistant",j.reply,true);h.push({role:"assistant",content:j.reply});
+  }catch(err){w.b.textContent="Error: "+err.message}finally{s.disabled=false}
+};
+</script>
+</body>
+</html>
 
