@@ -411,7 +411,7 @@ export default {
       if (cors === null) {
         return jsonResponse(403, { error: "Origin not allowed." });
       }
-      if (request.headers.get("X-Builder-Passcode") !== env.BUILDER_PASSCODE) {
+      if (request.headers.get("X-Builder-Passcode") !== env.MARLEY_BUILDER_PASSCODE) {
         return jsonResponse(401, { error: "Invalid passcode" }, cors);
       }
       if (!env.GITHUB_TOKEN) {
@@ -448,10 +448,10 @@ export default {
     if (request.method !== "POST") {
       return jsonResponse(405, { error: "Method not allowed." }, cors);
     }
-    if (!env.BUILDER_PASSCODE) {
+    if (!env.MARLEY_BUILDER_PASSCODE) {
       return jsonResponse(503, { error: "Chat authentication is not configured." }, cors);
     }
-    if (request.headers.get("X-Builder-Passcode") !== env.BUILDER_PASSCODE) {
+    if (request.headers.get("X-Builder-Passcode") !== env.MARLEY_BUILDER_PASSCODE) {
       return jsonResponse(401, { error: "Invalid passcode." }, cors);
     }
 
