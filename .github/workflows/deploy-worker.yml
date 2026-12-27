@@ -47,7 +47,7 @@ jobs:
       - name: Select Worker secrets to sync
         id: worker-secrets
         env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GITHUB_TOKEN: ${{ secrets.MARLEY_GITHUB_TOKEN }}
           BUILDER_PASSCODE: ${{ secrets.BUILDER_PASSCODE }}
           MARLEY_WEBHOOK_URL: ${{ secrets.MARLEY_WEBHOOK_URL }}
         run: |
@@ -73,6 +73,6 @@ jobs:
           secrets: ${{ steps.worker-secrets.outputs.names }}
           command: deploy
         env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GITHUB_TOKEN: ${{ secrets.MARLEY_GITHUB_TOKEN }}
           BUILDER_PASSCODE: ${{ secrets.BUILDER_PASSCODE }}
           MARLEY_WEBHOOK_URL: ${{ secrets.MARLEY_WEBHOOK_URL }}
