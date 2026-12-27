@@ -43,6 +43,7 @@ button:disabled{opacity:.65;cursor:wait}
 <div class="settings">
 <input id="passcode" type="password" placeholder="Passcode (Autumn26)" autocomplete="current-password">
 <textarea id="memory" rows="4" placeholder="Marley's memory"></textarea>
+<button type="button" id="bak">Download memory backup</button>
 <label for="goals">Goals &amp; Watchlist</label>
 <textarea id="goals" rows="4" placeholder="Marley's goals and watchlist"></textarea>
 </div>
@@ -79,6 +80,15 @@ goals.value=localStorage.getItem("tnh_agent_goals")||"";
 passcode.addEventListener("input",()=>localStorage.setItem("tnh_builder_pass",passcode.value.trim()));
 memory.addEventListener("input",()=>localStorage.setItem("tnh_agent_memory",memory.value));
 goals.addEventListener("input",()=>localStorage.setItem("tnh_agent_goals",goals.value));
+$("#bak").addEventListener("click",()=>{
+  const blob=new Blob([memory.value],{type:"text/plain"});
+  const url=URL.createObjectURL(blob);
+  const link=document.createElement("a");
+  link.href=url;
+  link.download="marley-memory.txt";
+  link.click();
+  setTimeout(()=>URL.revokeObjectURL(url),1000);
+});
 const SpeechRecognition=window.SpeechRecognition||window.webkitSpeechRecognition;
 if(!SpeechRecognition){
   mic.style.display="none";
