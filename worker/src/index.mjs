@@ -359,7 +359,7 @@ async function askMarley(messages, env) {
         Authorization: `Bearer ${env.GITHUB_TOKEN}`,
         "Content-Type": "application/json",
       },
-      body: JSON.stringify({ model, messages, tools }),
+      body: JSON.stringify({ model, messages, tools, max_tokens: 1500 }),
       signal: AbortSignal.timeout(60000),
     });
     if (!response.ok) {

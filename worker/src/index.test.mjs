@@ -74,6 +74,7 @@ test("sends chat context to GitHub Models and returns its reply", async () => {
   assert.equal(response.status, 200);
   assert.deepEqual(await response.json(), { reply: "Hello!" });
   assert.equal(requestBody.messages.at(-1).content, "Hello Marley");
+  assert.equal(requestBody.max_tokens, 1500);
   assert.match(requestBody.messages[0].content, /cannabis-industry journalist/);
   assert.match(requestBody.messages[0].content, /fenced JSON block tagged apply-edit/);
   assert.deepEqual(
@@ -146,6 +147,58 @@ test("rejects unsafe apply paths before calling GitHub", async () => {
     error: "Invalid apply request or unsafe path.",
   });
   assert.equal(upstreamCalled, false);
+});
+
+test("returns a clear error when the GitHub token is missing for apply", async () => {
+  const response = await worker.fetch(
+    makeRequest({
+      path: "/apply",
+      body: { path: "chat.html", message: "Update", content: "content" },
+    }),
+    { ...env, GITHUB_TOKEN: "" },
+  );
+
+  assert.equal(response.status, 503);
+  assert.deepEqual(await response.json(), {
+    error: "GITHUB_TOKEN is not configured.",
+  });
+});
+
+test("returns a clear error when the GitHub Contents API lookup fails", async () => {
+  globalThis.fetch = async () => Response.json({ message: "Forbidden" }, { status: 403 });
+
+  const response = await worker.fetch(
+    makeRequest({
+      path: "/apply",
+      body: { path: "chat.html", message: "Update", content: "content" },
+    }),
+    env,
+  );
+
+  assert.equal(response.status, 502);
+  assert.deepEqual(await response.json(), {
+    error: "GitHub Contents API lookup failed (403).",
+  });
+});
+
+test("returns a clear error when the GitHub Contents API update fails", async () => {
+  globalThis.fetch = async (_url, options) =>
+    options.method === "PUT"
+      ? Response.json({ message: "Conflict" }, { status: 409 })
+      : Response.json({ sha: "current-sha" });
+
+  const response = await worker.fetch(
+    makeRequest({
+      path: "/apply",
+      body: { path: "chat.html", message: "Update", content: "content" },
+    }),
+    env,
+  );
+
+  assert.equal(response.status, 502);
+  assert.deepEqual(await response.json(), {
+    error: "GitHub Contents API update failed (409).",
+  });
 });
 
 test("requires the builder passcode for apply requests", async () => {

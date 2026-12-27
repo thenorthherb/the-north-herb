@@ -204,9 +204,12 @@ function render(){
               headers:{"Content-Type":"application/json","X-Builder-Passcode":passcode.value.trim()},
               body:JSON.stringify(edit)
             });
-            const data=await response.json().catch(()=>null);
-            if(!response.ok)throw new Error(typeof data?.error==="string"?data.error:response.statusText||"Apply request failed.");
-            if(data?.ok!==true||typeof data.commitUrl!=="string")throw new Error("Worker returned an invalid commit response.");
+            const responseText=await response.text();
+            let data;
+            try{data=JSON.parse(responseText)}catch{data=null}
+            if(!response.ok||data?.ok!==true||typeof data.commitUrl!=="string"){
+              throw new Error(`Apply request failed (HTTP ${response.status}): ${responseText||response.statusText||"Empty response body."}`);
+            }
             const commitUrl=new URL(data.commitUrl);
             if(commitUrl.protocol!=="https:"||commitUrl.hostname!=="github.com"||!commitUrl.pathname.startsWith("/thenorthherb/the-north-herb/commit/"))throw new Error("Worker returned an invalid commit URL.");
             const link=document.createElement("a");
