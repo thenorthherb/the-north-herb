@@ -546,32 +546,34 @@
       "use strict";
       const PRINTIFY_SHOP_URL = "https://the-north-herb.printify.me";
       const products = [
-        { id: "new-england-grown-hoodie", name: "New England Grown Hoodie", was: "$48", now: "$40.80", icon: "NH" },
-        { id: "northeast-cannabis-culture-tee", name: "Northeast Cannabis Culture Tee", was: "$32", now: "$27.20", icon: "NE" },
+        { id: "new-england-grown-hoodie", name: "New England Grown Hoodie", catalogSlug: "the-north-herb-new-england-grown-hoodie", was: "$48", now: "$40.80", icon: "NH" },
+        { id: "northeast-cannabis-culture-tee", name: "Northeast Cannabis Culture Tee", catalogSlug: "the-north-herb-tee-northeast-cannabis-culture", was: "$32", now: "$27.20", icon: "NE" },
         { id: "wicked-false-tee", name: "Wicked False Tee", was: "$34", now: "$28.90", icon: "WF" },
         { id: "the-last-state-tee", name: "The Last State Tee", was: "$34", now: "$28.90", icon: "NH" },
         { id: "the-north-herb-trucker-hat", name: "The North Herb Trucker Hat", was: "$30", now: "$25.50", icon: "NH" },
         { id: "grow-loud-beanie", name: "Grow Loud Beanie", was: "$30", now: "$25.50", icon: "GL" },
-        { id: "cannabis-magazine-sticker", name: "Cannabis Magazine Sticker", was: "from $6", now: "from $5.10", icon: "✳" },
-        { id: "grow-loud-sticker", name: "Grow Loud Sticker", was: "from $6", now: "from $5.10", icon: "GL" },
-        { id: "nh-legalize-it-tee", name: "NH Legalize It Tee", was: "$34", now: "$28.90", icon: "603" },
-        { id: "nh-legalize-it-hoodie", name: "NH Legalize It Hoodie", was: "$48", now: "$40.80", icon: "603" },
-        { id: "nh-legalize-it-sticker", name: "NH Legalize It Sticker", was: "$6", now: "$5.10", icon: "603" },
-        { id: "nh-legalize-it-qr-sticker", name: "NH Legalize It QR Sticker", was: "$6", now: "$5.10", icon: "QR" }
+        { id: "cannabis-magazine-sticker", name: "Cannabis Magazine Sticker", catalogSlug: "the-north-herb-cannabis-magazine-die-cut-sticker", was: "from $6", now: "from $5.10", icon: "✳" },
+        { id: "grow-loud-sticker", name: "Grow Loud Sticker", catalogSlug: "grow-loud-die-cut-sticker-the-north-herb", was: "from $6", now: "from $5.10", icon: "GL" },
+        { id: "nh-legalize-it-tee", name: "NH Legalize It Tee", catalogSlug: "nh-legalize-it-tee-the-last-state", was: "$34", now: "$28.90", icon: "603" },
+        { id: "nh-legalize-it-hoodie", name: "NH Legalize It Hoodie", catalogSlug: "nh-legalize-it-hoodie-the-last-state", was: "$48", now: "$40.80", icon: "603" },
+        { id: "nh-legalize-it-sticker", name: "NH Legalize It Sticker", catalogSlug: "nh-legalize-it-die-cut-sticker-the-north-herb", was: "$6", now: "$5.10", icon: "603" },
+        { id: "nh-legalize-it-qr-sticker", name: "NH Legalize It QR Sticker", catalogSlug: "nh-legalize-it-qr-die-cut-sticker-the-north-herb", was: "$6", now: "$5.10", icon: "QR" },
+        { id: "the-last-state-sticker", name: "The Last State Sticker", catalogSlug: "the-last-state-die-cut-sticker-the-north-herb", was: "$6", now: "$5.10", icon: "NH" },
+        { id: "wicked-false-sticker", name: "Wicked False Sticker", catalogSlug: "wicked-false-die-cut-sticker-the-north-herb", was: "$6", now: "$5.10", icon: "WF" }
       ];
       const stickers = [
-        { id: "north-herb", name: "North Herb", icon: "NH" },
-        { id: "live-free-legalize", name: "Live Free Legalize", icon: "LF" },
-        { id: "603", name: "603", icon: "603" },
-        { id: "maine-to-mass", name: "Maine to Mass", icon: "ME" },
-        { id: "wicked-false", name: "Wicked False", icon: "WF" },
-        { id: "granite-roots", name: "Granite Roots", icon: "GR" },
-        { id: "pine-state", name: "Pine State", icon: "PS" },
-        { id: "the-last-state", name: "The Last State", icon: "NH" },
-        { id: "tent-check", name: "Tent Check", icon: "TC" },
-        { id: "munchies", name: "Munchies", icon: "M" },
-        { id: "algo-prime", name: "Algo Prime", icon: "AP" },
-        { id: "est-2026", name: "Est. 2026", icon: "2026" }
+        { id: "north-herb", name: "North Herb", catalogSlug: "north-herb-graffiti-die-cut-sticker-the-north-herb", icon: "NH" },
+        { id: "live-free-legalize", name: "Live Free Legalize", catalogSlug: "live-free-legalize-graffiti-die-cut-sticker-the-north-herb", icon: "LF" },
+        { id: "603", name: "603", catalogSlug: "603-graffiti-die-cut-sticker-the-north-herb", icon: "603" },
+        { id: "maine-to-mass", name: "Maine to Mass", catalogSlug: "maine-to-mass-graffiti-die-cut-sticker-the-north-herb", icon: "ME" },
+        { id: "wicked-false", name: "Wicked False", catalogSlug: "wicked-false-graffiti-die-cut-sticker-the-north-herb", icon: "WF" },
+        { id: "granite-roots", name: "Granite Roots", catalogSlug: "granite-roots-graffiti-die-cut-sticker-the-north-herb", icon: "GR" },
+        { id: "pine-state", name: "Pine State", catalogSlug: "pine-state-graffiti-die-cut-sticker-the-north-herb", icon: "PS" },
+        { id: "the-last-state", name: "The Last State", catalogSlug: "the-last-state-graffiti-die-cut-sticker-the-north-herb", icon: "NH" },
+        { id: "tent-check", name: "Tent Check", catalogSlug: "tent-check-graffiti-die-cut-sticker-the-north-herb", icon: "TC" },
+        { id: "munchies", name: "Munchies", catalogSlug: "munchies-graffiti-die-cut-sticker-the-north-herb", icon: "M" },
+        { id: "algo-prime", name: "Algo Prime", catalogSlug: "algo-prime-graffiti-die-cut-sticker-the-north-herb", icon: "AP" },
+        { id: "est-2026", name: "Est. 2026", catalogSlug: "est-2026-graffiti-die-cut-sticker-the-north-herb", icon: "2026" }
       ];
 
       function renderProducts(container, items) {
@@ -636,7 +638,7 @@
           }
 
           for (const item of [...products, ...stickers]) {
-            const match = catalogBySlug.get(normalizeSlug(item.name)) || catalogBySlug.get(normalizeSlug(item.id));
+            const match = catalogBySlug.get(normalizeSlug(item.catalogSlug || "")) || catalogBySlug.get(normalizeSlug(item.name)) || catalogBySlug.get(normalizeSlug(item.id));
             if (!match) continue;
             item.name = match.title;
             item.imageUrl = match.imageUrl || undefined;
