@@ -854,7 +854,7 @@
       updateFrostWindows();
       updateMoldWatch();
 
-      const spotlightPerson = { name: "Misfit Mountain Growerz", monogram: "MM", handle: "", location: "Hartland, Maine" };
+      const spotlightPerson = { name: "Misfit Mountain Growerz", monogram: "MM", handle: "misfit_mountain_growerz", location: "Hartland, Maine" };
       const people = [
         { name: "Carly Sadler", monogram: "CS", status: "Invited", handle: "connect.the.cuts.studio", category: "Artists & makers" },
         { name: "Fogarty's", monogram: "F", status: "Community pick", handle: "", category: "Shops & food" },
@@ -925,6 +925,13 @@
         const location = document.createElement("p");
         location.textContent = spotlightPerson.location;
         details.append(location);
+        const handle = document.createElement("a");
+        handle.className = "person-handle";
+        handle.href = profileUrl(spotlightPerson.handle);
+        handle.target = "_blank";
+        handle.rel = "noopener noreferrer";
+        handle.textContent = `@${spotlightPerson.handle}`;
+        details.append(handle);
         const confirmed = document.createElement("span");
         confirmed.className = "confirmed";
         confirmed.textContent = "CONFIRMED";
