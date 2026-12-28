@@ -1,0 +1,34 @@
+name: Sync Instagram avatars
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out main
+        uses: actions/checkout@v4
+        with:
+          ref: main
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: Sync Instagram avatars
+        run: node scripts/sync-ig-avatars.mjs
+
+      - name: Commit avatar changes
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add assets/ig/
+          if ! git diff --cached --quiet; then
+            git commit -m "Sync Instagram avatars"
+            git push origin main
+          fi

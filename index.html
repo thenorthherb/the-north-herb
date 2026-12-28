@@ -903,13 +903,16 @@
           image.alt = "";
           image.loading = "lazy";
           image.referrerPolicy = "no-referrer";
+          const localAvatarExtensions = ["jpg", "png", "webp"];
+          let localAvatarIndex = 0;
+          image.src = `assets/ig/${person.handle}.${localAvatarExtensions[localAvatarIndex]}`;
           image.onerror = () => {
-            if (image.dataset.fallback !== "remote") {
-              image.dataset.fallback = "remote";
-              image.src = `https://unavatar.io/instagram/${encodeURIComponent(person.handle)}`;
-            } else {
-              image.remove();
+            localAvatarIndex += 1;
+            if (localAvatarIndex < localAvatarExtensions.length) {
+              image.src = `assets/ig/${person.handle}.${localAvatarExtensions[localAvatarIndex]}`;
+              return;
             }
+            image.remove();
           };
           avatar.append(image);
         }
