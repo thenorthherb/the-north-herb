@@ -216,6 +216,8 @@
     .product-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .55rem; }
     .product {
       position: relative;
+      display: flex;
+      flex-direction: column;
       min-width: 0;
       padding: .65rem;
       border: 2px solid var(--line);
@@ -233,13 +235,15 @@
       color: white;
       font: 800 .55rem var(--mono);
     }
-    .product-icon { display: grid; min-height: 57px; margin: 0 0 .35rem; place-items: center; border-radius: 7px; background: #e8e0ce; color: var(--green); font: 1.65rem var(--display); }
+    .product-image { position: relative; display: grid; width: 100%; aspect-ratio: 1 / 1; margin: 0 0 .45rem; place-items: center; overflow: hidden; border-radius: 10px; background: #ffffff; color: var(--green); }
+    .sticker-grid .product-image { background: #080d0a; color: var(--gold); }
+    .product-placeholder { font: 1.65rem var(--display); }
+    .product-image img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; }
     .product h3 { min-height: 2.25em; margin: 0 0 .25rem; color: var(--green); font: 1rem/.98 var(--display); text-transform: uppercase; }
     .price { margin: 0; font: .68rem var(--mono); }
     .price del { color: var(--muted); }
-    .product a { display: inline-block; margin-top: .4rem; color: var(--green); font: 800 .68rem var(--mono); text-decoration-color: var(--gold); text-underline-offset: 3px; }
+    .product .product-buy { display: block; width: 100%; margin-top: auto; padding: 10px 12px; border: 2px solid #09120d; border-radius: 8px; background: #9dc43b; color: #09120d; font-weight: 700; text-align: center; text-decoration: none; }
     .subhead { margin: 1rem 0 .5rem; color: var(--lime); font: 1.5rem/.95 var(--display); text-transform: uppercase; }
-    .sticker-grid .product-icon { min-height: 48px; background: #dfe7ce; }
     .magazine-grid { display: grid; gap: .65rem; }
     .issue-card { padding: .9rem; border: 2px solid var(--line); border-radius: 12px; background: var(--green); }
     .issue-card h3 { margin: 0 0 .3rem; color: var(--gold); font: 1.7rem/.95 var(--display); text-transform: uppercase; }
@@ -539,42 +543,65 @@
   <script>
     (() => {
       "use strict";
-      const printify = "https://the-north-herb.printify.me";
+      const PRINTIFY_SHOP_URL = "https://the-north-herb.printify.me";
       const products = [
-        ["New England Grown Hoodie", "$48", "$40.80", "NH"],
-        ["Northeast Cannabis Culture Tee", "$32", "$27.20", "NE"],
-        ["Wicked False Tee", "$34", "$28.90", "WF"],
-        ["The Last State Tee", "$34", "$28.90", "NH"],
-        ["The North Herb Trucker Hat", "$30", "$25.50", "NH"],
-        ["Grow Loud Beanie", "$30", "$25.50", "GL"],
-        ["Cannabis Magazine Sticker", "from $6", "from $5.10", "✳"],
-        ["Grow Loud Sticker", "from $6", "from $5.10", "GL"],
-        ["NH Legalize It Tee", "$34", "$28.90", "603"],
-        ["NH Legalize It Hoodie", "$48", "$40.80", "603"],
-        ["NH Legalize It Sticker", "$6", "$5.10", "603"],
-        ["NH Legalize It QR Sticker", "$6", "$5.10", "QR"]
+        { id: "new-england-grown-hoodie", name: "New England Grown Hoodie", was: "$48", now: "$40.80", icon: "NH" },
+        { id: "northeast-cannabis-culture-tee", name: "Northeast Cannabis Culture Tee", was: "$32", now: "$27.20", icon: "NE" },
+        { id: "wicked-false-tee", name: "Wicked False Tee", was: "$34", now: "$28.90", icon: "WF" },
+        { id: "the-last-state-tee", name: "The Last State Tee", was: "$34", now: "$28.90", icon: "NH" },
+        { id: "the-north-herb-trucker-hat", name: "The North Herb Trucker Hat", was: "$30", now: "$25.50", icon: "NH" },
+        { id: "grow-loud-beanie", name: "Grow Loud Beanie", was: "$30", now: "$25.50", icon: "GL" },
+        { id: "cannabis-magazine-sticker", name: "Cannabis Magazine Sticker", was: "from $6", now: "from $5.10", icon: "✳" },
+        { id: "grow-loud-sticker", name: "Grow Loud Sticker", was: "from $6", now: "from $5.10", icon: "GL" },
+        { id: "nh-legalize-it-tee", name: "NH Legalize It Tee", was: "$34", now: "$28.90", icon: "603" },
+        { id: "nh-legalize-it-hoodie", name: "NH Legalize It Hoodie", was: "$48", now: "$40.80", icon: "603" },
+        { id: "nh-legalize-it-sticker", name: "NH Legalize It Sticker", was: "$6", now: "$5.10", icon: "603" },
+        { id: "nh-legalize-it-qr-sticker", name: "NH Legalize It QR Sticker", was: "$6", now: "$5.10", icon: "QR" }
       ];
-      const stickers = ["North Herb", "Live Free Legalize", "603", "Maine to Mass", "Wicked False", "Granite Roots", "Pine State", "The Last State", "Tent Check", "Munchies", "Algo Prime", "Est. 2026"];
+      const stickers = [
+        { id: "north-herb", name: "North Herb", icon: "NH" },
+        { id: "live-free-legalize", name: "Live Free Legalize", icon: "LF" },
+        { id: "603", name: "603", icon: "603" },
+        { id: "maine-to-mass", name: "Maine to Mass", icon: "ME" },
+        { id: "wicked-false", name: "Wicked False", icon: "WF" },
+        { id: "granite-roots", name: "Granite Roots", icon: "GR" },
+        { id: "pine-state", name: "Pine State", icon: "PS" },
+        { id: "the-last-state", name: "The Last State", icon: "NH" },
+        { id: "tent-check", name: "Tent Check", icon: "TC" },
+        { id: "munchies", name: "Munchies", icon: "M" },
+        { id: "algo-prime", name: "Algo Prime", icon: "AP" },
+        { id: "est-2026", name: "Est. 2026", icon: "2026" }
+      ];
 
-      function renderProducts(container, items, iconFor) {
+      function renderProducts(container, items) {
         container.replaceChildren(...items.map((item) => {
-          const [name, was, now, icon] = typeof item === "string" ? [item, "$6", "$5.10", iconFor(item)] : item;
           const article = document.createElement("article");
           article.className = "product";
+          article.id = item.id;
           const badge = document.createElement("span");
           badge.className = "discount";
           badge.textContent = "-15%";
           const image = document.createElement("div");
-          image.className = "product-icon";
-          image.setAttribute("aria-hidden", "true");
-          image.textContent = icon;
+          image.className = "product-image";
+          const placeholder = document.createElement("span");
+          placeholder.className = "product-placeholder";
+          placeholder.setAttribute("aria-hidden", "true");
+          placeholder.textContent = item.icon;
+          image.append(placeholder);
+          const productImage = document.createElement("img");
+          productImage.alt = item.name;
+          productImage.loading = "lazy";
+          productImage.onerror = () => productImage.remove();
+          productImage.src = item.imageUrl || `assets/shop/${item.id}.png`;
+          image.append(productImage);
           const title = document.createElement("h3");
-          title.textContent = name;
+          title.textContent = item.name;
           const price = document.createElement("p");
           price.className = "price";
-          price.innerHTML = `<del>${was}</del> → <strong>${now}</strong>`;
+          price.innerHTML = `<del>${item.was ?? "$6"}</del> → <strong>${item.now ?? "$5.10"}</strong>`;
           const link = document.createElement("a");
-          link.href = printify;
+          link.className = "product-buy";
+          link.href = item.productUrl || PRINTIFY_SHOP_URL;
           link.target = "_blank";
           link.rel = "noopener noreferrer";
           link.textContent = "Buy it ↗";
@@ -583,7 +610,7 @@
         }));
       }
       renderProducts(document.querySelector("#product-grid"), products);
-      renderProducts(document.querySelector("#sticker-grid"), stickers, (name) => name.split(/\s+/).map((part) => part[0]).join("").slice(0, 3).toUpperCase());
+      renderProducts(document.querySelector("#sticker-grid"), stickers);
 
       const spotlightPerson = { name: "Misfit Mountain Growerz", monogram: "MM", handle: "", location: "Hartland, Maine" };
       const people = [
