@@ -316,6 +316,18 @@
       cursor: pointer;
     }
     .filter-pill[aria-pressed="true"] { background: var(--green); color: var(--cream); }
+    #featured .filter-pills { display: flex; flex-wrap: wrap; gap: .35rem; }
+    #featured .filter-pill {
+      min-height: 38px;
+      padding: .42rem .62rem;
+      border: 2px solid #09120d;
+      border-radius: 999px;
+      background: #f5efe0;
+      color: #09120d;
+      font: 700 .63rem var(--mono);
+      cursor: pointer;
+    }
+    #featured .filter-pill[aria-pressed="true"] { background: #e5b817; color: #09120d; }
     .directory { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .5rem; }
     .person { padding: .55rem; border: 2px solid var(--line); border-radius: 10px; background: var(--cream); color: var(--ink); }
     .person-top { display: flex; align-items: center; gap: .45rem; }
