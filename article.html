@@ -4,6 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#173d2b">
+  <link rel="icon" href="data:,">
   <title>Article — The North Herb</title>
   <style>
     :root {
@@ -65,6 +66,23 @@
       color: var(--muted);
       font-size: .85rem;
     }
+    .article-share {
+      display: flex;
+      align-items: center;
+      gap: .55rem;
+      margin-top: 1rem;
+    }
+    .share-button {
+      min-height: 38px;
+      padding: .4rem .7rem;
+      border: 1px solid var(--green);
+      border-radius: 8px;
+      background: transparent;
+      color: var(--green);
+      font: 700 .75rem/1.2 ui-monospace, Menlo, monospace;
+      cursor: pointer;
+    }
+    .share-status { color: var(--muted); font-size: .8rem; }
     .site-footer {
       padding-block: 1.25rem 2rem;
       border-top: 1px solid var(--line);
@@ -86,6 +104,10 @@
     <article id="story">
       <p>Loading article...</p>
     </article>
+    <div class="article-share">
+      <button class="share-button" id="share-article" type="button">Share</button>
+      <span class="share-status" id="share-status" role="status" aria-live="polite"></span>
+    </div>
   </main>
 
   <footer class="site-footer">Educational only • NFS • 21+ • @thenorthherb</footer>
@@ -93,6 +115,32 @@
   <script>
     (() => {
       const box = document.querySelector("#story");
+      const shareButton = document.querySelector("#share-article");
+      const shareStatus = document.querySelector("#share-status");
+      shareButton.addEventListener("click", async () => {
+        const title = box.querySelector("h1")?.textContent || document.title;
+        if (typeof navigator.share === "function") {
+          try {
+            await navigator.share({ title, url: location.href });
+            shareStatus.textContent = "Shared!";
+          } catch (error) {
+            if (error.name !== "AbortError") shareStatus.textContent = "Share failed.";
+          }
+          return;
+        }
+        if (navigator.clipboard?.writeText) {
+          try {
+            await navigator.clipboard.writeText(`${title} ${location.href}`);
+            shareButton.textContent = "Copied!";
+            shareStatus.textContent = "";
+            window.setTimeout(() => { shareButton.textContent = "Share"; }, 1600);
+          } catch {
+            shareStatus.textContent = "Could not copy the link.";
+          }
+          return;
+        }
+        shareStatus.textContent = "Sharing and clipboard are unavailable.";
+      });
       const postFile = new URLSearchParams(location.search).get("post");
 
       if (!postFile || !/^[a-z0-9-]+\.md$/i.test(postFile)) {

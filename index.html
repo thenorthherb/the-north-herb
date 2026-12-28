@@ -5,6 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#0b1610">
   <meta name="description" content="The North Herb: Northeast cannabis culture, grow guides, genetics, honest reviews, and the people building the scene. Educational only.">
+  <link rel="icon" href="data:,">
   <title>The North Herb — Northeast Cannabis Magazine</title>
   <style>
     :root {
@@ -244,6 +245,27 @@
     .price { margin: 0; font: .68rem var(--mono); }
     .price del { color: var(--muted); }
     .product .product-buy { display: block; width: 100%; margin-top: auto; padding: 10px 12px; border: 2px solid #09120d; border-radius: 8px; background: #9dc43b; color: #09120d; font-weight: 700; text-align: center; text-decoration: none; }
+    .product-actions { display: flex; gap: .35rem; margin-top: auto; }
+    .product-actions .product-buy { flex: 1; margin-top: 0; }
+    .share-button {
+      min-height: 38px;
+      padding: .35rem .5rem;
+      border: 1px solid var(--green);
+      border-radius: 8px;
+      background: transparent;
+      color: var(--green);
+      font: 700 .62rem var(--mono);
+      cursor: pointer;
+    }
+    .product .share-button { flex: 0 0 auto; border-width: 2px; }
+    .share-status { align-self: center; color: var(--green); font: .55rem var(--mono); }
+    .shop-controls { display: grid; gap: .35rem; margin: .6rem 0 .75rem; }
+    .shop-controls .filter-pills { margin: 0; }
+    .shop-filter .filter-count { margin-left: .2rem; opacity: .75; }
+    .shop-search { width: 100%; min-height: 40px; padding: .45rem .6rem; border: 1px solid var(--lime); border-radius: 8px; background: var(--deep); color: var(--cream); font: .7rem var(--mono); }
+    .promo-actions { display: flex; flex-wrap: wrap; gap: .45rem; align-items: center; }
+    .promo-actions .button { flex: 1 1 auto; }
+    .promo-secondary { color: white; font: 700 .7rem var(--mono); text-underline-offset: 3px; }
     .subhead { margin: 1rem 0 .5rem; color: var(--lime); font: 1.5rem/.95 var(--display); text-transform: uppercase; }
     .magazine-grid { display: grid; gap: .65rem; }
     .issue-card { padding: .9rem; border: 2px solid var(--line); border-radius: 12px; background: var(--green); }
@@ -331,6 +353,16 @@
     .rule-card li b { color: var(--gold); font-family: var(--mono); }
     .legal-card { background: var(--cream); color: var(--ink); }
     .legal-card h3 { color: var(--green); }
+    .grow-frost { margin-top: .8rem; padding: .9rem; border: 2px solid var(--line); border-radius: 12px; background: var(--cream); color: var(--ink); }
+    .grow-frost h3 { margin: 0 0 .55rem; color: var(--green); font: 1.55rem/.95 var(--display); text-transform: uppercase; }
+    .grow-frost .field select, .grow-frost .field input { border-color: var(--green); background: white; }
+    .frost-details { display: grid; gap: .35rem; margin: .55rem 0 .75rem; padding: 0; list-style: none; font-size: .78rem; }
+    .frost-details strong { color: var(--green); }
+    .mold-result { margin: .3rem 0 0; padding: .65rem; border-radius: 8px; background: #e5e9dc; font-size: .78rem; }
+    .mold-result[data-risk="Watch"] { background: #fff0c2; }
+    .mold-result[data-risk="High"] { background: #f6d6e0; color: #67152a; }
+    .extension-links { display: flex; flex-wrap: wrap; gap: .75rem; margin: .6rem 0; font-size: .73rem; font-weight: 700; }
+    .extension-links a { color: var(--green); }
     .legal-card li b { color: var(--red); }
     .site-footer { padding: 1.1rem 0 1.5rem; border-top: 1px solid #344238; }
     .footer-brand { display: inline-block; color: var(--lime); font-size: 1.8rem; }
@@ -387,11 +419,11 @@
   </header>
 
   <main id="top" class="wrap">
-    <section class="card red promo" aria-labelledby="sale-title">
-      <p class="kicker">BOXING DAY • DEC 26–28, 2026</p>
+    <section id="promo-banner" class="card red promo" aria-labelledby="sale-title">
+      <p class="kicker" id="promo-kicker">BOXING DAY • DEC 26–28, 2026</p>
       <h2 id="sale-title">15% Off Everything</h2>
-      <p>Hoodies $40.80 • Tees from $27.20 • Hats $25.50 • Stickers from $5.10 — including the new graffiti sticker pack. Ends Dec 28.</p>
-      <a class="button button-full" href="#shop">Shop the sale ↓</a>
+      <p id="promo-copy">Hoodies $40.80 • Tees from $27.20 • Hats $25.50 • Stickers from $5.10 — including the new graffiti sticker pack. Ends Dec 28.</p>
+      <a class="button button-full" id="promo-link" href="#shop">Shop the sale ↓</a>
     </section>
 
     <section class="card cream hero" aria-labelledby="hero-title">
@@ -445,7 +477,16 @@
 
     <section id="shop" class="card forest" aria-labelledby="shop-title">
       <p class="kicker">WEAR YOUR NORTH</p><h2 class="section-title" id="shop-title">Rep the North</h2>
-      <div class="sale-note"><strong>Boxing Day • Dec 26–28, 2026</strong><span>15% off everything • Ends Dec 28 • Sale prices shown</span></div>
+      <div class="sale-note" id="boxing-day-callout"><strong>Boxing Day • Dec 26–28, 2026</strong><span>15% off everything • Ends Dec 28 • Sale prices shown</span></div>
+      <div class="shop-controls">
+        <div class="filter-pills" id="shop-filters" role="group" aria-label="Filter shop products">
+          <button class="filter-pill shop-filter" type="button" data-shop-filter="All" aria-pressed="true">All <span class="filter-count">0</span></button>
+          <button class="filter-pill shop-filter" type="button" data-shop-filter="Hoodies &amp; Tees" aria-pressed="false">Hoodies &amp; Tees <span class="filter-count">0</span></button>
+          <button class="filter-pill shop-filter" type="button" data-shop-filter="Hats &amp; Beanies" aria-pressed="false">Hats &amp; Beanies <span class="filter-count">0</span></button>
+          <button class="filter-pill shop-filter" type="button" data-shop-filter="Stickers" aria-pressed="false">Stickers <span class="filter-count">0</span></button>
+        </div>
+        <input class="shop-search" id="shop-search" type="search" aria-label="Search products by title" placeholder="Search products…">
+      </div>
       <div class="product-grid" id="product-grid"></div>
       <h3 class="subhead">New: The graffiti sticker pack</h3>
       <p class="muted" style="margin:.2rem 0 .55rem;font-size:.75rem">All 12 designs: 4&quot; die-cut stickers • $6 → $5.10 each</p>
@@ -502,6 +543,35 @@
         <a class="filter-pill" href="#tools">Atlas</a><a class="filter-pill" href="#tools">Jobs</a><a class="filter-pill" href="#tools">Club</a><a class="filter-pill" href="#tools">Reader</a><a class="filter-pill" href="#tools">Almanac</a><a class="filter-pill" href="#tools">Beginner Guide</a><a class="filter-pill" href="#tools">Calculators</a><a class="filter-pill" href="#rules">Links</a>
       </div>
       <a class="button button-full" href="#tools">Open the Tools hub →</a>
+      <article class="grow-frost" aria-labelledby="grow-frost-title">
+        <p class="kicker">REGIONAL GROWING REFERENCE</p>
+        <h3 id="grow-frost-title">Northeast Grow &amp; Frost Helper</h3>
+        <div class="field">
+          <label for="frost-region">YOUR REGION</label>
+          <select id="frost-region">
+            <option value="coastal">Coastal ME / Seacoast NH</option>
+            <option value="inland">Inland / Southern ME &amp; NH</option>
+            <option value="northern">Northern ME / White Mountains</option>
+            <option value="eastern-central-ma">Eastern &amp; Central MA</option>
+            <option value="western-ma">Western MA</option>
+          </select>
+        </div>
+        <ul class="frost-details" aria-live="polite">
+          <li><strong>Typical spring last-frost window:</strong> <span id="last-frost"></span></li>
+          <li><strong>Typical fall first-frost window:</strong> <span id="first-frost"></span></li>
+          <li><strong>Typical outdoor transplant window:</strong> <span id="transplant-window"></span></li>
+        </ul>
+        <p class="kicker">DEW POINT &amp; LATE-FLOWER MOLD WATCH</p>
+        <div class="field"><label for="mold-temp">TEMPERATURE (°F)</label><input id="mold-temp" type="number" inputmode="decimal" min="-40" max="140" step="0.1" value="70"></div>
+        <div class="field"><label for="mold-rh">RELATIVE HUMIDITY (%)</label><input id="mold-rh" type="number" inputmode="decimal" min="1" max="100" step="1" value="60"></div>
+        <p class="mold-result" id="mold-result" aria-live="polite"></p>
+        <p class="muted" style="margin:.45rem 0 0;font-size:.67rem">Regional averages are approximate, not a forecast. Protect plants from frost; local microclimates vary.</p>
+        <div class="extension-links">
+          <a href="https://extension.umaine.edu/" target="_blank" rel="noopener noreferrer">University of Maine Cooperative Extension ↗</a>
+          <a href="https://extension.unh.edu/" target="_blank" rel="noopener noreferrer">UNH Extension ↗</a>
+        </div>
+        <p class="legal-note">Educational only • NFS • 21+</p>
+      </article>
     </section>
 
     <section id="rules" aria-labelledby="rules-title">
@@ -544,36 +614,67 @@
   <script>
     (() => {
       "use strict";
+      const boxingDayEnds = new Date("2026-12-28T23:59:59-05:00").getTime();
+      const promoBanner = document.querySelector("#promo-banner");
+      const boxingDayCallout = document.querySelector("#boxing-day-callout");
+      function updatePromoBanner() {
+        if (Date.now() <= boxingDayEnds || promoBanner.dataset.expired === "true") return;
+        const kicker = document.createElement("p");
+        kicker.className = "kicker";
+        kicker.textContent = "THE NEXT DISPATCH";
+        const title = document.createElement("h2");
+        title.id = "sale-title";
+        title.textContent = "Issue #2 Drops Jan 15, 2027";
+        const copy = document.createElement("p");
+        copy.textContent = "The next North Herb issue lands January 15, 2027.";
+        const actions = document.createElement("div");
+        actions.className = "promo-actions";
+        const magazineLink = document.createElement("a");
+        magazineLink.className = "button";
+        magazineLink.href = "#magazine";
+        magazineLink.textContent = "Explore Issue #2 ↓";
+        const shopLink = document.createElement("a");
+        shopLink.className = "promo-secondary";
+        shopLink.href = "#shop";
+        shopLink.textContent = "Shop merch";
+        actions.append(magazineLink, shopLink);
+        promoBanner.replaceChildren(kicker, title, copy, actions);
+        boxingDayCallout.hidden = true;
+        promoBanner.dataset.expired = "true";
+      }
+      updatePromoBanner();
+      window.setInterval(updatePromoBanner, 10000);
+
       const PRINTIFY_SHOP_URL = "https://the-north-herb.printify.me";
       const products = [
-        { id: "new-england-grown-hoodie", name: "New England Grown Hoodie", catalogSlug: "the-north-herb-new-england-grown-hoodie", was: "$48", now: "$40.80", icon: "NH" },
-        { id: "northeast-cannabis-culture-tee", name: "Northeast Cannabis Culture Tee", catalogSlug: "the-north-herb-tee-northeast-cannabis-culture", was: "$32", now: "$27.20", icon: "NE" },
-        { id: "wicked-false-tee", name: "Wicked False Tee", was: "$34", now: "$28.90", icon: "WF" },
-        { id: "the-last-state-tee", name: "The Last State Tee", was: "$34", now: "$28.90", icon: "NH" },
-        { id: "the-north-herb-trucker-hat", name: "The North Herb Trucker Hat", was: "$30", now: "$25.50", icon: "NH" },
-        { id: "grow-loud-beanie", name: "Grow Loud Beanie", was: "$30", now: "$25.50", icon: "GL" },
-        { id: "cannabis-magazine-sticker", name: "Cannabis Magazine Sticker", catalogSlug: "the-north-herb-cannabis-magazine-die-cut-sticker", was: "from $6", now: "from $5.10", icon: "✳" },
-        { id: "grow-loud-sticker", name: "Grow Loud Sticker", catalogSlug: "grow-loud-die-cut-sticker-the-north-herb", was: "from $6", now: "from $5.10", icon: "GL" },
-        { id: "nh-legalize-it-tee", name: "NH Legalize It Tee", catalogSlug: "nh-legalize-it-tee-the-last-state", was: "$34", now: "$28.90", icon: "603" },
-        { id: "nh-legalize-it-hoodie", name: "NH Legalize It Hoodie", catalogSlug: "nh-legalize-it-hoodie-the-last-state", was: "$48", now: "$40.80", icon: "603" },
-        { id: "nh-legalize-it-sticker", name: "NH Legalize It Sticker", catalogSlug: "nh-legalize-it-die-cut-sticker-the-north-herb", was: "$6", now: "$5.10", icon: "603" },
-        { id: "nh-legalize-it-qr-sticker", name: "NH Legalize It QR Sticker", catalogSlug: "nh-legalize-it-qr-die-cut-sticker-the-north-herb", was: "$6", now: "$5.10", icon: "QR" },
-        { id: "the-last-state-sticker", name: "The Last State Sticker", catalogSlug: "the-last-state-die-cut-sticker-the-north-herb", was: "$6", now: "$5.10", icon: "NH" },
-        { id: "wicked-false-sticker", name: "Wicked False Sticker", catalogSlug: "wicked-false-die-cut-sticker-the-north-herb", was: "$6", now: "$5.10", icon: "WF" }
+        { id: "new-england-grown-hoodie", name: "New England Grown Hoodie", catalogSlug: "the-north-herb-new-england-grown-hoodie", was: "$48", now: "$40.80", icon: "NH", category: "Hoodies & Tees" },
+        { id: "northeast-cannabis-culture-tee", name: "Northeast Cannabis Culture Tee", catalogSlug: "the-north-herb-tee-northeast-cannabis-culture", was: "$32", now: "$27.20", icon: "NE", category: "Hoodies & Tees" },
+        { id: "wicked-false-tee", name: "Wicked False Tee", was: "$34", now: "$28.90", icon: "WF", category: "Hoodies & Tees" },
+        { id: "the-last-state-tee", name: "The Last State Tee", was: "$34", now: "$28.90", icon: "NH", category: "Hoodies & Tees" },
+        { id: "the-north-herb-trucker-hat", name: "The North Herb Trucker Hat", was: "$30", now: "$25.50", icon: "NH", category: "Hats & Beanies" },
+        { id: "grow-loud-beanie", name: "Grow Loud Beanie", was: "$30", now: "$25.50", icon: "GL", category: "Hats & Beanies" },
+        { id: "cannabis-magazine-sticker", name: "Cannabis Magazine Sticker", catalogSlug: "the-north-herb-cannabis-magazine-die-cut-sticker", was: "from $6", now: "from $5.10", icon: "✳", category: "Stickers" },
+        { id: "grow-loud-sticker", name: "Grow Loud Sticker", catalogSlug: "grow-loud-die-cut-sticker-the-north-herb", was: "from $6", now: "from $5.10", icon: "GL", category: "Stickers" },
+        { id: "nh-legalize-it-tee", name: "NH Legalize It Tee", catalogSlug: "nh-legalize-it-tee-the-last-state", was: "$34", now: "$28.90", icon: "603", category: "Hoodies & Tees" },
+        { id: "nh-legalize-it-hoodie", name: "NH Legalize It Hoodie", catalogSlug: "nh-legalize-it-hoodie-the-last-state", was: "$48", now: "$40.80", icon: "603", category: "Hoodies & Tees" },
+        { id: "nh-legalize-it-sticker", name: "NH Legalize It Sticker", catalogSlug: "nh-legalize-it-die-cut-sticker-the-north-herb", was: "$6", now: "$5.10", icon: "603", category: "Stickers" },
+        { id: "nh-legalize-it-qr-sticker", name: "NH Legalize It QR Sticker", catalogSlug: "nh-legalize-it-qr-die-cut-sticker-the-north-herb", was: "$6", now: "$5.10", icon: "QR", category: "Stickers" },
+        { id: "the-last-state-sticker", name: "The Last State Sticker", catalogSlug: "the-last-state-die-cut-sticker-the-north-herb", was: "$6", now: "$5.10", icon: "NH", category: "Stickers" },
+        { id: "wicked-false-sticker", name: "Wicked False Sticker", catalogSlug: "wicked-false-die-cut-sticker-the-north-herb", was: "$6", now: "$5.10", icon: "WF", category: "Stickers" }
       ];
       const stickers = [
-        { id: "north-herb", name: "North Herb", catalogSlug: "north-herb-graffiti-die-cut-sticker-the-north-herb", icon: "NH" },
-        { id: "live-free-legalize", name: "Live Free Legalize", catalogSlug: "live-free-legalize-graffiti-die-cut-sticker-the-north-herb", icon: "LF" },
-        { id: "603", name: "603", catalogSlug: "603-graffiti-die-cut-sticker-the-north-herb", icon: "603" },
-        { id: "maine-to-mass", name: "Maine to Mass", catalogSlug: "maine-to-mass-graffiti-die-cut-sticker-the-north-herb", icon: "ME" },
-        { id: "wicked-false", name: "Wicked False", catalogSlug: "wicked-false-graffiti-die-cut-sticker-the-north-herb", icon: "WF" },
-        { id: "granite-roots", name: "Granite Roots", catalogSlug: "granite-roots-graffiti-die-cut-sticker-the-north-herb", icon: "GR" },
-        { id: "pine-state", name: "Pine State", catalogSlug: "pine-state-graffiti-die-cut-sticker-the-north-herb", icon: "PS" },
-        { id: "the-last-state", name: "The Last State", catalogSlug: "the-last-state-graffiti-die-cut-sticker-the-north-herb", icon: "NH" },
-        { id: "tent-check", name: "Tent Check", catalogSlug: "tent-check-graffiti-die-cut-sticker-the-north-herb", icon: "TC" },
-        { id: "munchies", name: "Munchies", catalogSlug: "munchies-graffiti-die-cut-sticker-the-north-herb", icon: "M" },
-        { id: "algo-prime", name: "Algo Prime", catalogSlug: "algo-prime-graffiti-die-cut-sticker-the-north-herb", icon: "AP" },
-        { id: "est-2026", name: "Est. 2026", catalogSlug: "est-2026-graffiti-die-cut-sticker-the-north-herb", icon: "2026" }
+        { id: "north-herb", name: "North Herb", catalogSlug: "north-herb-graffiti-die-cut-sticker-the-north-herb", icon: "NH", category: "Stickers" },
+        { id: "live-free-legalize", name: "Live Free Legalize", catalogSlug: "live-free-legalize-graffiti-die-cut-sticker-the-north-herb", icon: "LF", category: "Stickers" },
+        { id: "603", name: "603", catalogSlug: "603-graffiti-die-cut-sticker-the-north-herb", icon: "603", category: "Stickers" },
+        { id: "maine-to-mass", name: "Maine to Mass", catalogSlug: "maine-to-mass-graffiti-die-cut-sticker-the-north-herb", icon: "ME", category: "Stickers" },
+        { id: "wicked-false", name: "Wicked False", catalogSlug: "wicked-false-graffiti-die-cut-sticker-the-north-herb", icon: "WF", category: "Stickers" },
+        { id: "granite-roots", name: "Granite Roots", catalogSlug: "granite-roots-graffiti-die-cut-sticker-the-north-herb", icon: "GR", category: "Stickers" },
+        { id: "pine-state", name: "Pine State", catalogSlug: "pine-state-graffiti-die-cut-sticker-the-north-herb", icon: "PS", category: "Stickers" },
+        { id: "the-last-state", name: "The Last State", catalogSlug: "the-last-state-graffiti-die-cut-sticker-the-north-herb", icon: "NH", category: "Stickers" },
+        { id: "tent-check", name: "Tent Check", catalogSlug: "tent-check-graffiti-die-cut-sticker-the-north-herb", icon: "TC", category: "Stickers" },
+        { id: "munchies", name: "Munchies", catalogSlug: "munchies-graffiti-die-cut-sticker-the-north-herb", icon: "M", category: "Stickers" },
+        { id: "algo-prime", name: "Algo Prime", catalogSlug: "algo-prime-graffiti-die-cut-sticker-the-north-herb", icon: "AP", category: "Stickers" },
+        { id: "est-2026", name: "Est. 2026", catalogSlug: "est-2026-graffiti-die-cut-sticker-the-north-herb", icon: "2026", category: "Stickers" }
       ];
 
       function renderProducts(container, items) {
@@ -581,6 +682,7 @@
           const article = document.createElement("article");
           article.className = "product";
           article.id = item.id;
+          article.dataset.category = item.category;
           const badge = document.createElement("span");
           badge.className = "discount";
           badge.textContent = "-15%";
@@ -591,12 +693,14 @@
           placeholder.setAttribute("aria-hidden", "true");
           placeholder.textContent = item.icon;
           image.append(placeholder);
-          const productImage = document.createElement("img");
-          productImage.alt = item.name;
-          productImage.loading = "lazy";
-          productImage.onerror = () => productImage.remove();
-          productImage.src = item.imageUrl || `assets/shop/${item.id}.png`;
-          image.append(productImage);
+          if (item.imageUrl) {
+            const productImage = document.createElement("img");
+            productImage.alt = item.name;
+            productImage.loading = "lazy";
+            productImage.onerror = () => productImage.remove();
+            productImage.src = item.imageUrl;
+            image.append(productImage);
+          }
           const title = document.createElement("h3");
           title.textContent = item.name;
           const price = document.createElement("p");
@@ -612,12 +716,72 @@
           link.target = "_blank";
           link.rel = "noopener noreferrer";
           link.textContent = "Buy it ↗";
-          article.append(badge, image, title, price, link);
+          const actions = document.createElement("div");
+          actions.className = "product-actions";
+          const share = document.createElement("button");
+          share.className = "share-button";
+          share.type = "button";
+          share.textContent = "Share";
+          share.addEventListener("click", () => {
+            const productUrl = new URL(location.pathname, location.origin);
+            productUrl.hash = "shop";
+            shareContent(share, title.textContent, productUrl.href);
+          });
+          actions.append(link, share);
+          article.append(badge, image, title, price, actions);
           return article;
         }));
       }
+      async function shareContent(button, title, url) {
+        if (typeof navigator.share === "function") {
+          try {
+            await navigator.share({ title, url });
+            button.textContent = "Shared!";
+            window.setTimeout(() => { button.textContent = "Share"; }, 1600);
+          } catch (error) {
+            if (error.name !== "AbortError") button.textContent = "Share failed";
+          }
+          return;
+        }
+        if (navigator.clipboard?.writeText) {
+          try {
+            await navigator.clipboard.writeText(`${title} ${url}`);
+            button.textContent = "Copied!";
+            window.setTimeout(() => { button.textContent = "Share"; }, 1600);
+          } catch {
+            button.textContent = "Copy failed";
+          }
+          return;
+        }
+        button.textContent = "Share unavailable";
+      }
+      let activeShopFilter = "All";
+      const shopFilters = document.querySelector("#shop-filters");
+      const shopSearch = document.querySelector("#shop-search");
+      function updateShopProducts() {
+        const cards = [...document.querySelectorAll("#shop .product")];
+        for (const filter of shopFilters.querySelectorAll("[data-shop-filter]")) {
+          const count = filter.querySelector(".filter-count");
+          count.textContent = String(cards.filter((card) => filter.dataset.shopFilter === "All" || card.dataset.category === filter.dataset.shopFilter).length);
+          filter.setAttribute("aria-pressed", String(filter.dataset.shopFilter === activeShopFilter));
+        }
+        const search = shopSearch.value.trim().toLocaleLowerCase();
+        for (const card of cards) {
+          const matchesCategory = activeShopFilter === "All" || card.dataset.category === activeShopFilter;
+          const matchesSearch = card.querySelector("h3").textContent.toLocaleLowerCase().includes(search);
+          card.hidden = !matchesCategory || !matchesSearch;
+        }
+      }
+      shopFilters.addEventListener("click", (event) => {
+        const filter = event.target.closest("[data-shop-filter]");
+        if (!filter) return;
+        activeShopFilter = filter.dataset.shopFilter;
+        updateShopProducts();
+      });
+      shopSearch.addEventListener("input", updateShopProducts);
       renderProducts(document.querySelector("#product-grid"), products);
       renderProducts(document.querySelector("#sticker-grid"), stickers);
+      updateShopProducts();
 
       function normalizeSlug(value) {
         return value.toLowerCase().trim().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
@@ -647,10 +811,48 @@
           }
           renderProducts(document.querySelector("#product-grid"), products);
           renderProducts(document.querySelector("#sticker-grid"), stickers);
+          updateShopProducts();
         })
         .catch((error) => {
           console.warn("Using fallback shop cards because the catalog could not be loaded.", error);
         });
+
+      const frostRegions = {
+        coastal: { last: "May 1–15", first: "October 1–15", transplant: "May 20–June 1" },
+        inland: { last: "May 10–25", first: "September 25–October 10", transplant: "May 25–June 5" },
+        northern: { last: "May 25–June 10", first: "September 10–25", transplant: "June 5–15" },
+        "eastern-central-ma": { last: "May 1–15", first: "October 1–15", transplant: "May 15–25" },
+        "western-ma": { last: "May 10–25", first: "September 20–October 5", transplant: "May 25–June 5" }
+      };
+      const regionSelector = document.querySelector("#frost-region");
+      function updateFrostWindows() {
+        const region = frostRegions[regionSelector.value];
+        document.querySelector("#last-frost").textContent = region.last;
+        document.querySelector("#first-frost").textContent = region.first;
+        document.querySelector("#transplant-window").textContent = region.transplant;
+      }
+      function updateMoldWatch() {
+        const temp = Number(document.querySelector("#mold-temp").value);
+        const humidity = Number(document.querySelector("#mold-rh").value);
+        const result = document.querySelector("#mold-result");
+        if (!Number.isFinite(temp) || temp < -40 || temp > 140 || !Number.isFinite(humidity) || humidity < 1 || humidity > 100) {
+          result.dataset.risk = "";
+          result.textContent = "Enter a temperature from -40 to 140°F and relative humidity from 1 to 100%.";
+          return;
+        }
+        const celsius = (temp - 32) * 5 / 9;
+        const gamma = Math.log(humidity / 100) + (17.625 * celsius) / (243.04 + celsius);
+        const dewPoint = (243.04 * gamma) / (17.625 - gamma) * 9 / 5 + 32;
+        const dewPointSpread = temp - dewPoint;
+        const risk = humidity >= 80 || dewPointSpread <= 5 ? "High" : humidity >= 65 || dewPointSpread <= 10 ? "Watch" : "Low";
+        result.dataset.risk = risk;
+        result.textContent = `Dew point: ${dewPoint.toFixed(1)}°F • Late-flower airflow risk: ${risk}`;
+      }
+      regionSelector.addEventListener("change", updateFrostWindows);
+      document.querySelector("#mold-temp").addEventListener("input", updateMoldWatch);
+      document.querySelector("#mold-rh").addEventListener("input", updateMoldWatch);
+      updateFrostWindows();
+      updateMoldWatch();
 
       const spotlightPerson = { name: "Misfit Mountain Growerz", monogram: "MM", handle: "", location: "Hartland, Maine" };
       const people = [
