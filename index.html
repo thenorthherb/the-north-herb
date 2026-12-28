@@ -255,9 +255,27 @@
     .roadmap-card strong { display: block; color: var(--green); font: 1.15rem/.95 var(--display); }
     .roadmap-card span { font: .65rem var(--mono); }
     .spotlight { display: flex; align-items: center; gap: .8rem; }
-    .monogram { display: grid; width: 54px; height: 54px; flex: 0 0 54px; place-items: center; border: 2px solid var(--line); border-radius: 10px; background: var(--green); color: var(--gold); font: 1.55rem/.9 var(--display); }
+    .avatar-tile {
+      position: relative;
+      display: grid;
+      width: 52px;
+      height: 52px;
+      flex: 0 0 52px;
+      place-items: center;
+      overflow: hidden;
+      border: 2px solid var(--line);
+      border-radius: 10px;
+      background: var(--green);
+      color: var(--gold);
+      font: 1.55rem/.9 var(--display);
+      text-decoration: none;
+    }
+    .avatar-monogram { position: relative; z-index: 0; }
+    .avatar-image { position: absolute; z-index: 1; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+    .avatar-link { display: grid; flex: 0 0 auto; }
     .spotlight h3 { margin: 0; color: var(--green); font: 1.5rem/.95 var(--display); text-transform: uppercase; }
     .spotlight p { margin: .2rem 0 0; font-size: .76rem; }
+    .spotlight-name { color: inherit; text-decoration: none; }
     .confirmed { margin-left: auto; padding: .35rem; border: 1px dashed var(--green); border-radius: 6px; font: 700 .55rem var(--mono); }
     .filter-pills { display: flex; flex-wrap: wrap; gap: .35rem; margin: .75rem 0; }
     .filter-pill {
@@ -274,9 +292,10 @@
     .directory { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .5rem; }
     .person { padding: .55rem; border: 2px solid var(--line); border-radius: 10px; background: var(--cream); color: var(--ink); }
     .person-top { display: flex; align-items: center; gap: .45rem; }
-    .person .monogram { width: 38px; height: 38px; flex-basis: 38px; border-radius: 8px; font-size: 1.1rem; }
+    .person .avatar-tile { width: 48px; height: 48px; flex-basis: 48px; font-size: 1.1rem; }
     .person h3 { margin: 0; color: var(--green); font: 1rem/.95 var(--display); text-transform: uppercase; }
-    .person a { display: block; overflow-wrap: anywhere; margin-top: .35rem; color: var(--green); font: .56rem var(--mono); }
+    .person a.person-name-link { color: inherit; text-decoration: none; }
+    .person a.person-handle { display: block; overflow-wrap: anywhere; margin-top: .35rem; color: var(--green); font: .56rem var(--mono); }
     .status { display: inline-block; margin-top: .38rem; padding: .17rem .3rem; border-radius: 999px; background: #e5e9dc; color: var(--green); font: 700 .51rem var(--mono); }
     .status.radar { background: var(--pink); color: #67152a; }
     .pitch-grid { display: grid; gap: .7rem; }
@@ -443,11 +462,7 @@
 
     <section id="featured" class="card forest" aria-labelledby="featured-title">
       <p class="kicker">THE PEOPLE MAKING IT HAPPEN</p><h2 class="section-title" id="featured-title">Featured people<br>&amp; brands</h2>
-      <article class="card cream spotlight" style="margin:0 0 .7rem;padding:.8rem">
-        <span class="monogram" aria-hidden="true">MM</span>
-        <div><h3>Misfit Mountain Growerz</h3><p>Hartland, Maine</p></div>
-        <span class="confirmed">CONFIRMED</span>
-      </article>
+      <article id="spotlight-card" class="card cream spotlight" style="margin:0 0 .7rem;padding:.8rem"></article>
       <div class="filter-pills" role="group" aria-label="Filter featured directory">
         <button class="filter-pill" type="button" data-filter="Everyone" aria-pressed="true">Everyone</button>
         <button class="filter-pill" type="button" data-filter="Growers" aria-pressed="false">Growers</button>
@@ -570,37 +585,97 @@
       renderProducts(document.querySelector("#product-grid"), products);
       renderProducts(document.querySelector("#sticker-grid"), stickers, (name) => name.split(/\s+/).map((part) => part[0]).join("").slice(0, 3).toUpperCase());
 
+      const spotlightPerson = { name: "Misfit Mountain Growerz", monogram: "MM", handle: "", location: "Hartland, Maine" };
       const people = [
-        { name: "Carly Sadler", monogram: "CS", status: "Invited", handle: "@connect.the.cuts.studio", category: "Artists & makers" },
-        { name: "Fogarty's", monogram: "F", status: "Community pick", category: "Shops & food" },
-        { name: "Green Truck", monogram: "GT", status: "On our radar", category: "Shops & food" },
-        { name: "Dirt Bag Grower", monogram: "DB", status: "Featured in stories", handle: "@dirtbaggrower", category: "Growers" },
-        { name: "Dabbing Granny", monogram: "DG", status: "On our radar", handle: "@dabbing_granny", category: "Artists & makers" },
-        { name: "Calibear Glass", monogram: "CB", status: "On our radar", handle: "@calibearglass", category: "Artists & makers" },
-        { name: "207 Glass Co", monogram: "207", status: "On our radar", handle: "@207glassco", category: "Artists & makers" },
-        { name: "Royal River Botanicals", monogram: "RR", status: "On our radar", handle: "@royalriverbotanicals", category: "Brands & community" }
+        { name: "Carly Sadler", monogram: "CS", status: "Invited", handle: "connect.the.cuts.studio", category: "Artists & makers" },
+        { name: "Fogarty's", monogram: "F", status: "Community pick", handle: "", category: "Shops & food" },
+        { name: "Green Truck", monogram: "GT", status: "On our radar", handle: "", category: "Shops & food" },
+        { name: "Dirt Bag Grower", monogram: "DB", status: "Featured in stories", handle: "dirtbaggrower", category: "Growers" },
+        { name: "Dabbing Granny", monogram: "DG", status: "On our radar", handle: "dabbing_granny", category: "Artists & makers" },
+        { name: "Calibear Glass", monogram: "CB", status: "On our radar", handle: "calibearglass", category: "Artists & makers" },
+        { name: "207 Glass Co", monogram: "207", status: "On our radar", handle: "207glassco", category: "Artists & makers" },
+        { name: "Royal River Botanicals", monogram: "RR", status: "On our radar", handle: "royalriverbotanicals", category: "Brands & community" }
       ];
       const directory = document.querySelector("#directory");
+      function profileUrl(handle) {
+        return `https://www.instagram.com/${encodeURIComponent(handle)}/`;
+      }
+      function avatarFor(person) {
+        const avatar = document.createElement(person.handle ? "a" : "span");
+        avatar.className = `avatar-tile${person.handle ? " avatar-link" : ""}`;
+        if (person.handle) {
+          avatar.href = profileUrl(person.handle);
+          avatar.target = "_blank";
+          avatar.rel = "noopener noreferrer";
+          avatar.setAttribute("aria-label", `${person.name} on Instagram`);
+        } else {
+          avatar.setAttribute("aria-hidden", "true");
+        }
+        const fallback = document.createElement("span");
+        fallback.className = "avatar-monogram";
+        fallback.textContent = person.monogram;
+        avatar.append(fallback);
+        if (person.handle) {
+          const image = document.createElement("img");
+          image.className = "avatar-image";
+          image.src = `assets/ig/${person.handle}.jpg`;
+          image.alt = "";
+          image.loading = "lazy";
+          image.referrerPolicy = "no-referrer";
+          image.onerror = () => {
+            if (image.dataset.fallback !== "remote") {
+              image.dataset.fallback = "remote";
+              image.src = `https://unavatar.io/instagram/${encodeURIComponent(person.handle)}`;
+            } else {
+              image.remove();
+            }
+          };
+          avatar.append(image);
+        }
+        return avatar;
+      }
+      function linkedName(person, className = "person-name-link") {
+        const heading = document.createElement("h3");
+        if (person.handle) {
+          const link = document.createElement("a");
+          link.className = className;
+          link.href = profileUrl(person.handle);
+          link.target = "_blank";
+          link.rel = "noopener noreferrer";
+          link.textContent = person.name;
+          heading.append(link);
+        } else {
+          heading.textContent = person.name;
+        }
+        return heading;
+      }
+      function renderSpotlight() {
+        const spotlight = document.querySelector("#spotlight-card");
+        const details = document.createElement("div");
+        details.append(linkedName(spotlightPerson, "spotlight-name"));
+        const location = document.createElement("p");
+        location.textContent = spotlightPerson.location;
+        details.append(location);
+        const confirmed = document.createElement("span");
+        confirmed.className = "confirmed";
+        confirmed.textContent = "CONFIRMED";
+        spotlight.replaceChildren(avatarFor(spotlightPerson, true), details, confirmed);
+      }
       function renderPeople(filter) {
         directory.replaceChildren(...people.filter((person) => filter === "Everyone" || person.category === filter).map((person) => {
           const card = document.createElement("article");
           card.className = "person";
           const top = document.createElement("div");
           top.className = "person-top";
-          const monogram = document.createElement("span");
-          monogram.className = "monogram";
-          monogram.setAttribute("aria-hidden", "true");
-          monogram.textContent = person.monogram;
-          const title = document.createElement("h3");
-          title.textContent = person.name;
-          top.append(monogram, title);
+          top.append(avatarFor(person), linkedName(person));
           card.append(top);
           if (person.handle) {
             const handle = document.createElement("a");
-            handle.href = `https://instagram.com/${person.handle.slice(1)}`;
+            handle.className = "person-handle";
+            handle.href = profileUrl(person.handle);
             handle.target = "_blank";
             handle.rel = "noopener noreferrer";
-            handle.textContent = person.handle;
+            handle.textContent = `@${person.handle}`;
             card.append(handle);
           }
           const status = document.createElement("span");
@@ -610,6 +685,7 @@
           return card;
         }));
       }
+      renderSpotlight();
       renderPeople("Everyone");
       document.querySelectorAll("[data-filter]").forEach((button) => {
         button.addEventListener("click", () => {
