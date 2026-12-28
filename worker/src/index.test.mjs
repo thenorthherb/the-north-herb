@@ -19,7 +19,7 @@ function makeRequest({
     method,
     headers: {
       Origin: origin,
-      "X-Builder-Passcode": passcode,
+      ...(passcode === null ? {} : { "X-Builder-Passcode": passcode }),
       "Content-Type": "application/json",
     },
     body: method === "POST" ? JSON.stringify(body) : undefined,
@@ -57,6 +57,65 @@ test("authenticates before calling GitHub Models and returns Marley reply", asyn
   );
 
   assert.equal(response.status, 401);
+  assert.deepEqual(await response.json(), { error: "Unauthorized" });
+  assert.equal(upstreamCalled, false);
+});
+
+test("requires a passcode for chat requests before calling GitHub Models", async () => {
+  let upstreamCalled = false;
+  globalThis.fetch = async () => {
+    upstreamCalled = true;
+    return Response.json({});
+  };
+
+  for (const passcode of [null, "wrong"]) {
+    const response = await worker.fetch(makeRequest({ passcode }), env);
+    assert.equal(response.status, 401);
+    assert.deepEqual(await response.json(), { error: "Unauthorized" });
+  }
+  assert.equal(upstreamCalled, false);
+});
+
+test("requires the configured passcode on chat requests", async () => {
+  for (const request of [
+    makeRequest(),
+    makeRequest({ passcode: null }),
+  ]) {
+    const response = await worker.fetch(request, { ...env, BUILDER_PASSCODE: "", MARLEY_BUILDER_PASSCODE: "" });
+    assert.equal(response.status, 401);
+    assert.deepEqual(await response.json(), { error: "Unauthorized" });
+  }
+});
+
+test("accepts the namespaced passcode binding for chat requests", async () => {
+  globalThis.fetch = async () => Response.json({
+    choices: [{ message: { content: "Hello!" } }],
+  });
+
+  const response = await worker.fetch(makeRequest(), {
+    ...env,
+    BUILDER_PASSCODE: "",
+    MARLEY_BUILDER_PASSCODE: "secret",
+  });
+
+  assert.equal(response.status, 200);
+  assert.deepEqual(await response.json(), { reply: "Hello!" });
+});
+
+test("validates an owner passcode without calling GitHub Models", async () => {
+  let upstreamCalled = false;
+  globalThis.fetch = async () => {
+    upstreamCalled = true;
+    return Response.json({});
+  };
+
+  const response = await worker.fetch(
+    makeRequest({ body: { authenticate: true } }),
+    env,
+  );
+
+  assert.equal(response.status, 200);
+  assert.deepEqual(await response.json(), { ok: true });
   assert.equal(upstreamCalled, false);
 });
 
@@ -223,17 +282,19 @@ test("requires the builder passcode for apply requests", async () => {
     return Response.json({});
   };
 
-  const response = await worker.fetch(
-    makeRequest({
-      path: "/apply",
-      passcode: "wrong",
-      body: { path: "chat.html", message: "Update", content: "content" },
-    }),
-    env,
-  );
+  for (const passcode of [null, "wrong"]) {
+    const response = await worker.fetch(
+      makeRequest({
+        path: "/apply",
+        passcode,
+        body: { path: "chat.html", message: "Update", content: "content" },
+      }),
+      env,
+    );
 
-  assert.equal(response.status, 401);
-  assert.deepEqual(await response.json(), { error: "Invalid passcode" });
+    assert.equal(response.status, 401);
+    assert.deepEqual(await response.json(), { error: "Unauthorized" });
+  }
   assert.equal(upstreamCalled, false);
 });
 

@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="robots" content="noindex,nofollow">
+<meta name="robots" content="noindex, nofollow">
 <title>Marley — The North Herb</title>
 <style>
 :root{--cream:#f7f2e7;--green:#173d2b;--gold:#b8923a;--ink:#243329;--line:#ddd5c4;--white:#fffdf8}
@@ -12,6 +12,13 @@ body{margin:0;background:var(--cream);color:var(--ink);font:16px/1.5 system-ui,s
 header{padding:1rem;background:var(--green);color:var(--cream);border-bottom:3px solid var(--gold);display:flex;justify-content:space-between;align-items:center;gap:.75rem}
 h1{margin:0;font:700 1.1rem Georgia,serif}
 main{width:min(100% - 1.5rem,760px);margin:.8rem auto 2rem;display:grid;gap:.7rem}
+[hidden]{display:none!important}
+#unlock-screen{padding:1rem;background:var(--white);border:1px solid var(--line);border-radius:12px}
+#unlock-screen h2{margin:0 0 .35rem;color:var(--green);font:700 1.25rem Georgia,serif}
+#unlock-form{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:.5rem;margin-top:.75rem}
+#unlock-submit{background:var(--green);color:var(--cream);border-color:var(--green);font-weight:700}
+#unlock-error{min-height:1.4em;margin:.4rem 0 0;color:#8e1d27;font-size:.88rem}
+.header-actions{display:flex;gap:.45rem}
 details,#log{background:var(--white);border:1px solid var(--line);border-radius:12px;padding:.75rem}
 summary{font-weight:700;color:var(--green);cursor:pointer}
 .settings{display:grid;gap:.5rem;margin-top:.6rem}
@@ -34,14 +41,25 @@ input,textarea{width:100%;background:#fff;color:var(--ink)}
 #mic-status{grid-column:1/-1;font-size:.85rem}
 #send{background:var(--green);color:var(--cream);border-color:var(--green);font-weight:700}
 #new-chat{background:transparent;color:var(--cream);border:1px solid var(--gold);border-radius:8px;white-space:nowrap}
+#lock-chat{background:var(--gold);color:var(--ink);border-color:var(--gold);font-weight:700}
 button{cursor:pointer}
 button:disabled{opacity:.65;cursor:wait}
-@media(max-width:420px){header{align-items:flex-start}#message{min-height:90px}}
+@media(max-width:420px){header{align-items:flex-start}#message{min-height:90px}.header-actions{flex-wrap:wrap;justify-content:flex-end}}
 </style>
 </head>
 <body>
-<header><h1>Marley — The North Herb</h1><button type="button" id="new-chat">New chat</button></header>
+<header><h1>Marley — The North Herb</h1><div class="header-actions" id="header-actions" hidden><button type="button" id="new-chat">New chat</button><button type="button" id="lock-chat">Lock</button></div></header>
 <main>
+<section id="unlock-screen" aria-labelledby="unlock-title">
+<h2 id="unlock-title">Owner access</h2>
+<p>Enter the builder passcode to unlock Marley. The passcode is saved locally for chat and site updates.</p>
+<form id="unlock-form">
+<input id="unlock-passcode" type="password" placeholder="Builder passcode" autocomplete="current-password" required>
+<button id="unlock-submit" type="submit">Unlock</button>
+</form>
+<p id="unlock-error" role="status" aria-live="polite"></p>
+</section>
+<div id="chat-ui" hidden>
 <details>
 <summary>Settings and memory</summary>
 <div class="settings">
@@ -65,11 +83,13 @@ button:disabled{opacity:.65;cursor:wait}
 <button id="send" type="submit">Send</button>
 <div id="mic-status" role="status" aria-live="polite"></div>
 </form>
+</div>
 </main>
 <script>
 const WORKER_URL="https://north-herb-chat.thenorthherb.workers.dev";
 const $=selector=>document.querySelector(selector);
 const passcode=$("#passcode"),memory=$("#memory"),goals=$("#goals"),log=$("#log"),photo=$("#photo"),message=$("#message"),send=$("#send"),mic=$("#mic"),micStatus=$("#mic-status");
+const unlockScreen=$("#unlock-screen"),unlockForm=$("#unlock-form"),unlockPasscode=$("#unlock-passcode"),unlockError=$("#unlock-error"),chatUI=$("#chat-ui"),headerActions=$("#header-actions");
 const defaultMemory="- The North Herb (@thenorthherb), Maine/NH/Mass.\n- Educational only • NFS • 21+.";
 let history=[];
 try{
@@ -79,9 +99,48 @@ try{
   localStorage.removeItem("tnh_marley");
 }
 passcode.value=localStorage.getItem("tnh_builder_pass")||"";
+unlockPasscode.value=passcode.value;
 memory.value=localStorage.getItem("tnh_agent_memory")||defaultMemory;
 goals.value=localStorage.getItem("tnh_agent_goals")||"";
 passcode.addEventListener("input",()=>localStorage.setItem("tnh_builder_pass",passcode.value.trim()));
+function setChatUnlocked(unlocked){
+  unlockScreen.hidden=unlocked;
+  chatUI.hidden=!unlocked;
+  headerActions.hidden=!unlocked;
+  if(unlocked){
+    localStorage.setItem("tnh_marley_unlocked","true");
+    unlockError.textContent="";
+  }else{
+    localStorage.removeItem("tnh_marley_unlocked");
+    unlockPasscode.value=localStorage.getItem("tnh_builder_pass")||"";
+  }
+}
+setChatUnlocked(localStorage.getItem("tnh_marley_unlocked")==="true"&&Boolean(passcode.value.trim()));
+unlockForm.addEventListener("submit",async event=>{
+  event.preventDefault();
+  const key=unlockPasscode.value.trim();
+  if(!key){unlockError.textContent="Enter the builder passcode to unlock Marley.";return}
+  const unlockSubmit=$("#unlock-submit");
+  unlockSubmit.disabled=true;
+  unlockError.textContent="Checking passcode…";
+  try{
+    const response=await fetch(WORKER_URL,{method:"POST",headers:{"Content-Type":"application/json","X-Builder-Passcode":key},body:JSON.stringify({authenticate:true})});
+    const result=await response.json();
+    if(!response.ok||result?.ok!==true)throw new Error(result?.error||response.statusText||"Passcode check failed.");
+    localStorage.setItem("tnh_builder_pass",key);
+    passcode.value=key;
+    setChatUnlocked(true);
+  }catch(error){
+    unlockError.textContent=error instanceof Error?error.message:"Could not validate the passcode.";
+  }finally{
+    unlockSubmit.disabled=false;
+  }
+});
+$("#lock-chat").addEventListener("click",()=>{
+  setChatUnlocked(false);
+  unlockError.textContent="Marley is locked.";
+  unlockPasscode.focus();
+});
 memory.addEventListener("input",()=>localStorage.setItem("tnh_agent_memory",memory.value));
 goals.addEventListener("input",()=>localStorage.setItem("tnh_agent_goals",goals.value));
 $("#bak").addEventListener("click",()=>{
@@ -209,6 +268,10 @@ function render(){
             let data;
             try{data=JSON.parse(responseText)}catch{data=null}
             if(!response.ok||data?.ok!==true||typeof data.commitUrl!=="string"){
+              if(response.status===401){
+                setChatUnlocked(false);
+                unlockError.textContent="Passcode rejected. Enter the correct builder passcode to unlock Marley.";
+              }
               const detail=typeof data?.error==="string"?data.error:responseText||response.statusText||"Empty response body.";
               throw new Error(`HTTP ${response.status}: ${detail}`);
             }
@@ -300,7 +363,13 @@ $("#chat-form").addEventListener("submit",async event=>{
     const messages=[system,...history.filter(item=>item!==pending).slice(-8)];
     const response=await fetch(WORKER_URL,{method:"POST",headers:{"Content-Type":"application/json","X-Builder-Passcode":key},body:JSON.stringify({messages,image})});
     const result=await response.json();
-    if(!response.ok)throw new Error(result.error||response.statusText||"Request failed");
+    if(!response.ok){
+      if(response.status===401){
+        setChatUnlocked(false);
+        unlockError.textContent="Passcode rejected. Enter the correct builder passcode to unlock Marley.";
+      }
+      throw new Error(result.error||response.statusText||"Request failed");
+    }
     pending.content=typeof result.reply==="string"?result.reply:"Marley returned no reply.";
   }catch(error){
     pending.content="Error: "+error.message;

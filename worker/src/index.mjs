@@ -408,13 +408,15 @@ export default {
     }
     const builderPasscode = env.BUILDER_PASSCODE || env.MARLEY_BUILDER_PASSCODE;
     const pathname = new URL(request.url).pathname.replace(/\/+$/, "") || "/";
+    if (cors === null) return jsonResponse(403, { error: "Origin not allowed." });
+    if (
+      request.method === "POST"
+      && (pathname === "/" || pathname === "/apply")
+      && (!builderPasscode || request.headers.get("X-Builder-Passcode") !== builderPasscode)
+    ) {
+      return jsonResponse(401, { error: "Unauthorized" }, cors);
+    }
     if (request.method === "POST" && pathname === "/apply") {
-      if (cors === null) {
-        return jsonResponse(403, { error: "Origin not allowed." });
-      }
-      if (request.headers.get("X-Builder-Passcode") !== builderPasscode) {
-        return jsonResponse(401, { error: "Invalid passcode" }, cors);
-      }
       if (!env.GITHUB_TOKEN) {
         return jsonResponse(500, {
           error: "Missing GITHUB_TOKEN secret on Cloudflare Worker north-herb-chat",
@@ -442,20 +444,12 @@ export default {
         return jsonResponse(502, { error: message }, cors);
       }
     }
-    if (cors === null) return jsonResponse(403, { error: "Origin not allowed." });
     if (pathname !== "/" && pathname !== "/apply") {
       return jsonResponse(404, { error: "Not found." }, cors);
     }
     if (request.method !== "POST") {
       return jsonResponse(405, { error: "Method not allowed." }, cors);
     }
-    if (!builderPasscode) {
-      return jsonResponse(503, { error: "Chat authentication is not configured." }, cors);
-    }
-    if (request.headers.get("X-Builder-Passcode") !== builderPasscode) {
-      return jsonResponse(401, { error: "Invalid passcode." }, cors);
-    }
-
     try {
       const bodyText = await request.text();
       if (new TextEncoder().encode(bodyText).byteLength > MAX_REQUEST_BYTES) {
@@ -469,6 +463,9 @@ export default {
       }
       if (!body || typeof body !== "object" || Array.isArray(body)) {
         return jsonResponse(400, { error: "Request body must be a JSON object." }, cors);
+      }
+      if (pathname === "/" && body.authenticate === true && Object.keys(body).length === 1) {
+        return jsonResponse(200, { ok: true }, cors);
       }
       let messages;
       try {
