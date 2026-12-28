@@ -227,6 +227,7 @@
     }
     .discount {
       position: absolute;
+      z-index: 1;
       top: .45rem;
       right: .45rem;
       padding: .18rem .35rem;
@@ -598,7 +599,11 @@
           title.textContent = item.name;
           const price = document.createElement("p");
           price.className = "price";
-          price.innerHTML = `<del>${item.was ?? "$6"}</del> → <strong>${item.now ?? "$5.10"}</strong>`;
+          if (item.price != null) {
+            price.textContent = `$${item.price.toFixed(2)}`;
+          } else {
+            price.innerHTML = `<del>${item.was ?? "$6"}</del> → <strong>${item.now ?? "$5.10"}</strong>`;
+          }
           const link = document.createElement("a");
           link.className = "product-buy";
           link.href = item.productUrl || PRINTIFY_SHOP_URL;
@@ -611,6 +616,39 @@
       }
       renderProducts(document.querySelector("#product-grid"), products);
       renderProducts(document.querySelector("#sticker-grid"), stickers);
+
+      function normalizeSlug(value) {
+        return value.toLowerCase().trim().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+      }
+
+      fetch("./shop-catalog.json")
+        .then((response) => {
+          if (!response.ok) throw new Error(`Catalog request failed: ${response.status}`);
+          return response.json();
+        })
+        .then((catalog) => {
+          if (!Array.isArray(catalog) || catalog.length === 0) return;
+          const catalogBySlug = new Map();
+          for (const product of catalog) {
+            if (!product || typeof product.title !== "string") continue;
+            catalogBySlug.set(normalizeSlug(product.slug || product.title), product);
+            catalogBySlug.set(normalizeSlug(product.title), product);
+          }
+
+          for (const item of [...products, ...stickers]) {
+            const match = catalogBySlug.get(normalizeSlug(item.name)) || catalogBySlug.get(normalizeSlug(item.id));
+            if (!match) continue;
+            item.name = match.title;
+            item.imageUrl = match.imageUrl || undefined;
+            item.price = Number.isFinite(match.price) ? match.price : undefined;
+            item.productUrl = match.storeUrl || PRINTIFY_SHOP_URL;
+          }
+          renderProducts(document.querySelector("#product-grid"), products);
+          renderProducts(document.querySelector("#sticker-grid"), stickers);
+        })
+        .catch((error) => {
+          console.warn("Using fallback shop cards because the catalog could not be loaded.", error);
+        });
 
       const spotlightPerson = { name: "Misfit Mountain Growerz", monogram: "MM", handle: "", location: "Hartland, Maine" };
       const people = [
