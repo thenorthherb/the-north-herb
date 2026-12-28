@@ -85,6 +85,31 @@
       letter-spacing: .04em;
       text-decoration: none;
     }
+    .nav-row .install-app {
+      padding: .27rem .5rem;
+      border: 1px solid var(--lime);
+      border-radius: 999px;
+      background: var(--lime);
+      color: var(--deep);
+      font: 800 .62rem/1.2 var(--mono);
+      cursor: pointer;
+    }
+    .install-note {
+      margin: .3rem 0 0;
+      padding: .55rem .7rem;
+      border-radius: 8px;
+      background: var(--cream);
+      color: var(--ink);
+      font: .68rem/1.4 var(--mono);
+    }
+    .install-note button {
+      margin-left: .45rem;
+      border: 0;
+      background: transparent;
+      color: var(--green);
+      font-weight: 800;
+      cursor: pointer;
+    }
     .nav-row a:hover, .nav-row a:focus-visible { border-color: var(--lime); color: var(--lime); }
     main { padding: .9rem 0 2rem; }
     section { scroll-margin-top: 1rem; }
@@ -433,8 +458,9 @@
       </div>
       <nav class="nav-rows" aria-label="Main navigation">
         <div class="nav-row"><a href="#weather">WEATHER</a><a href="#shop">SHOP</a><a href="#magazine">MAGAZINE</a><a href="#featured">FEATURED</a></div>
-        <div class="nav-row"><a href="#tools">TOOLS</a><a href="#rules">LINKS</a><a href="https://instagram.com/thenorthherbmag" target="_blank" rel="noopener noreferrer">BACKUP ↗</a><a href="chat.html">MARLEY</a></div>
+        <div class="nav-row"><a href="#tools">TOOLS</a><a href="#rules">LINKS</a><a href="https://instagram.com/thenorthherbmag" target="_blank" rel="noopener noreferrer">BACKUP ↗</a><a href="chat.html">MARLEY</a><button class="install-app" id="install-app" type="button">INSTALL APP</button></div>
       </nav>
+      <p class="install-note" id="install-note" role="status" hidden>Chrome: tap ⋮ → Add to Home screen • iPhone Safari: tap Share → Add to Home Screen <button id="dismiss-install-note" type="button" aria-label="Dismiss install instructions">×</button></p>
     </div>
   </header>
 
@@ -1219,6 +1245,45 @@
       document.querySelector("#dm-pitch").addEventListener("click", (event) => {
         if (!validPitch()) event.preventDefault();
       });
+
+      const installButton = document.querySelector("#install-app");
+      const installNote = document.querySelector("#install-note");
+      let installPrompt = null;
+      const standaloneDisplay = window.matchMedia("(display-mode: standalone)");
+      function updateInstallButton() {
+        installButton.hidden = standaloneDisplay.matches || navigator.standalone === true;
+      }
+      updateInstallButton();
+      standaloneDisplay.addEventListener?.("change", updateInstallButton);
+      window.addEventListener("beforeinstallprompt", (event) => {
+        event.preventDefault();
+        installPrompt = event;
+      });
+      window.addEventListener("appinstalled", () => {
+        installPrompt = null;
+        installNote.hidden = true;
+        installButton.hidden = true;
+      });
+      installButton.addEventListener("click", async () => {
+        if (!installPrompt) {
+          installNote.hidden = !installNote.hidden;
+          return;
+        }
+        const promptEvent = installPrompt;
+        installPrompt = null;
+        installNote.hidden = true;
+        await promptEvent.prompt();
+      });
+      document.querySelector("#dismiss-install-note").addEventListener("click", () => {
+        installNote.hidden = true;
+      });
+
+      if ("serviceWorker" in navigator) {
+        window.addEventListener("load", () => {
+          navigator.serviceWorker.register("./sw.js")
+            .catch((error) => console.warn("Service worker registration failed.", error));
+        }, { once: true });
+      }
     })();
   </script>
 </body>
