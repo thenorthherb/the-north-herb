@@ -1232,6 +1232,9 @@
       ];
       const weatherGrid = document.querySelector("#weather-grid");
       const weatherStatus = document.querySelector("#weather-status");
+      const WEATHER_REFRESH_INTERVAL = 15 * 60 * 1000;
+      let weatherRefreshInProgress = false;
+      let lastWeatherAttempt = 0;
       const cardinal = (direction) => ["N", "NE", "E", "SE", "S", "SW", "W", "NW"][Math.round(direction / 45) % 8];
       function weatherCard(city, values) {
         const [temp, feels, wind, direction, humidity, high, low, precip, tomorrow] = values;
@@ -1276,6 +1279,9 @@
         return "Clear";
       }
       async function refreshWeather() {
+        if (weatherRefreshInProgress) return;
+        weatherRefreshInProgress = true;
+        lastWeatherAttempt = Date.now();
         const button = document.querySelector("#weather-refresh");
         button.disabled = true;
         button.textContent = "Loading…";
@@ -1296,17 +1302,26 @@
             return [data.current.temperature_2m, data.current.apparent_temperature, data.current.wind_speed_10m, cardinal(data.current.wind_direction_10m), data.current.relative_humidity_2m, data.daily.temperature_2m_max[0], data.daily.temperature_2m_min[0], data.daily.precipitation_probability_max[0] || 0, tomorrow];
           }));
           weatherGrid.replaceChildren(...cities.map((city, index) => weatherCard(city, readings[index])));
-          weatherStatus.textContent = `Live readings from Open-Meteo • Updated ${new Intl.DateTimeFormat("en-US", { timeZone: "America/New_York", hour: "numeric", minute: "2-digit", timeZoneName: "short" }).format(new Date())}.`;
+          weatherStatus.textContent = `Live readings from Open-Meteo • Updated ${new Intl.DateTimeFormat("en-US", { timeZone: "America/New_York", hour: "numeric", minute: "2-digit", timeZoneName: "short" }).format(new Date())} • Auto-refreshes every 15 min.`;
         } catch (error) {
           showSnapshot();
           weatherStatus.textContent = `Live weather unavailable (${error.message}). Showing Dec 27, 2026 • 8:00 PM ET snapshot.`;
         } finally {
+          weatherRefreshInProgress = false;
           button.disabled = false;
           button.textContent = "Refresh";
         }
       }
       showSnapshot();
+      weatherStatus.textContent = "Loading live readings from Open-Meteo…";
       document.querySelector("#weather-refresh").addEventListener("click", refreshWeather);
+      void refreshWeather();
+      window.setInterval(() => {
+        if (!document.hidden) void refreshWeather();
+      }, WEATHER_REFRESH_INTERVAL);
+      document.addEventListener("visibilitychange", () => {
+        if (!document.hidden && Date.now() - lastWeatherAttempt >= WEATHER_REFRESH_INTERVAL) void refreshWeather();
+      });
 
       const target = new Date("2027-01-15T00:00:00-05:00").getTime();
       function updateCountdown() {
