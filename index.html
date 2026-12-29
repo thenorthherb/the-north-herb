@@ -374,6 +374,17 @@
       cursor: pointer;
     }
     #featured .filter-pill[aria-pressed="true"] { background: #e5b817; color: #09120d; }
+    .featured-carousel { margin-top: .65rem; }
+    .featured-carousel-viewport { overflow: hidden; }
+    #featured .directory { display: flex; gap: .5rem; transition: transform .35s ease; }
+    #featured .directory > .person { flex: 0 0 calc((100% - .5rem) / 2); min-width: 0; }
+    .featured-carousel-controls { display: flex; align-items: center; justify-content: center; flex-wrap: wrap; gap: .45rem; margin-top: .6rem; }
+    .featured-carousel-controls button { min-height: 40px; }
+    .featured-carousel-counter { min-width: 6rem; color: var(--cream); font: .65rem var(--mono); text-align: center; }
+    .featured-carousel-toggle { margin-left: auto; }
+    .featured-carousel.is-expanded .featured-carousel-viewport { overflow: visible; }
+    #featured .featured-carousel.is-expanded .directory { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); transform: none !important; }
+    #featured .featured-carousel.is-expanded .directory > .person { flex: initial; }
     .directory { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .5rem; }
     .person { padding: .55rem; border: 2px solid var(--line); border-radius: 10px; background: var(--cream); color: var(--ink); }
     .person-top { display: flex; align-items: center; gap: .45rem; }
@@ -461,10 +472,13 @@
       .shop-carousel.is-expanded .shop-track { grid-template-columns: repeat(3, minmax(0, 1fr)); }
       .magazine-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
       .roadmap { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-      .directory { grid-template-columns: repeat(4, minmax(0, 1fr)); }
       .pitch-grid { grid-template-columns: 1fr 1fr; align-items: stretch; }
       .rules-grid { grid-template-columns: 1fr 1fr; }
       .tools-calculators { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+    @media (min-width: 768px) {
+      #featured .directory > .person { flex-basis: calc((100% - 1rem) / 3); }
+      #featured .featured-carousel.is-expanded .directory { grid-template-columns: repeat(3, minmax(0, 1fr)); }
     }
     @media (min-width: 860px) {
       .ticker { font-size: .72rem; }
@@ -613,7 +627,17 @@
         <button class="filter-pill" type="button" data-filter="Shops & food" aria-pressed="false">Shops &amp; food</button>
         <button class="filter-pill" type="button" data-filter="Brands & community" aria-pressed="false">Brands &amp; community</button>
       </div>
-      <div class="directory" id="directory"></div>
+      <div class="featured-carousel" id="featured-carousel" role="region" aria-roledescription="carousel" aria-label="Featured people and brands">
+        <div class="featured-carousel-viewport" id="featured-carousel-viewport">
+          <div class="directory" id="directory"></div>
+        </div>
+        <div class="featured-carousel-controls" role="group" aria-label="Featured directory controls">
+          <button class="filter-pill" id="featured-prev" type="button" aria-controls="directory">← Prev</button>
+          <span class="featured-carousel-counter" id="featured-counter" aria-live="polite"></span>
+          <button class="filter-pill" id="featured-next" type="button" aria-controls="directory">Next →</button>
+          <button class="filter-pill featured-carousel-toggle" id="featured-view-all" type="button" aria-expanded="false" aria-controls="directory">View All</button>
+        </div>
+      </div>
     </section>
 
     <section class="pitch-grid" aria-label="Pitch a feature">
@@ -1065,6 +1089,57 @@
         { name: "Royal River Botanicals", monogram: "RR", status: "On our radar", handle: "royalriverbotanicals", category: "Brands & community" }
       ];
       const directory = document.querySelector("#directory");
+      const featuredCarousel = document.querySelector("#featured-carousel");
+      const featuredCounter = document.querySelector("#featured-counter");
+      const featuredPrev = document.querySelector("#featured-prev");
+      const featuredNext = document.querySelector("#featured-next");
+      const featuredViewAll = document.querySelector("#featured-view-all");
+      let featuredIndex = 0;
+      let featuredPaused = false;
+      function featuredCardsPerPage() {
+        return window.matchMedia("(min-width: 768px)").matches ? 3 : 2;
+      }
+      function updateFeaturedCarousel() {
+        const cards = [...directory.querySelectorAll(".person")];
+        const count = cards.length;
+        const perPage = featuredCardsPerPage();
+        const expanded = featuredCarousel.classList.contains("is-expanded");
+        featuredIndex = count ? Math.min(Math.floor(featuredIndex / perPage) * perPage, Math.floor((count - 1) / perPage) * perPage) : 0;
+        const first = count ? (expanded ? 1 : featuredIndex + 1) : 0;
+        const last = expanded ? count : Math.min(featuredIndex + perPage, count);
+        featuredCounter.textContent = `${first}–${last} of ${count}`;
+        featuredPrev.disabled = featuredNext.disabled = count <= perPage || expanded;
+        featuredViewAll.textContent = expanded ? "Show Carousel" : "View All";
+        featuredViewAll.setAttribute("aria-expanded", String(expanded));
+        const card = cards[0];
+        const gap = Number.parseFloat(getComputedStyle(directory).columnGap) || 0;
+        directory.style.transform = `translateX(-${card ? featuredIndex * (card.getBoundingClientRect().width + gap) : 0}px)`;
+      }
+      function moveFeaturedPage(direction) {
+        const count = directory.querySelectorAll(".person").length;
+        const perPage = featuredCardsPerPage();
+        const pageCount = Math.ceil(count / perPage);
+        if (pageCount < 2) return;
+        featuredIndex = ((Math.floor(featuredIndex / perPage) + direction + pageCount) % pageCount) * perPage;
+        updateFeaturedCarousel();
+      }
+      featuredPrev.addEventListener("click", () => moveFeaturedPage(-1));
+      featuredNext.addEventListener("click", () => moveFeaturedPage(1));
+      featuredViewAll.addEventListener("click", () => {
+        featuredCarousel.classList.toggle("is-expanded");
+        featuredIndex = 0;
+        updateFeaturedCarousel();
+      });
+      featuredCarousel.addEventListener("mouseenter", () => { featuredPaused = true; });
+      featuredCarousel.addEventListener("mouseleave", () => { featuredPaused = false; });
+      featuredCarousel.addEventListener("touchstart", () => { featuredPaused = true; }, { passive: true });
+      featuredCarousel.addEventListener("touchend", () => { featuredPaused = false; }, { passive: true });
+      featuredCarousel.addEventListener("touchcancel", () => { featuredPaused = false; }, { passive: true });
+      window.addEventListener("resize", updateFeaturedCarousel);
+      window.setInterval(() => {
+        if (featuredPaused || document.hidden || featuredCarousel.classList.contains("is-expanded") || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+        moveFeaturedPage(1);
+      }, 4500);
       function profileUrl(handle) {
         return `https://www.instagram.com/${encodeURIComponent(handle)}/`;
       }
@@ -1154,6 +1229,8 @@
           card.append(status);
           return card;
         }));
+        featuredIndex = 0;
+        updateFeaturedCarousel();
       }
       renderSpotlight();
       renderPeople("Everyone");
