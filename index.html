@@ -250,7 +250,17 @@
     .sale-note { margin: .75rem 0; padding: .8rem; border: 2px solid var(--line); border-radius: 10px; background: var(--gold); color: var(--ink); }
     .sale-note strong { display: block; font: 1.28rem/.95 var(--display); text-transform: uppercase; }
     .sale-note span { display: block; margin-top: .28rem; font: .65rem var(--mono); }
-    .product-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .55rem; }
+    .shop-carousel { margin: .5rem 0; }
+    .shop-carousel-viewport { overflow: hidden; }
+    .shop-track { display: flex; gap: .55rem; transition: transform .35s ease; }
+    .shop-track > .product { flex: 0 0 100%; }
+    .shop-carousel-controls { display: flex; align-items: center; justify-content: center; gap: .5rem; margin-top: .65rem; }
+    .shop-carousel-controls button { min-height: 40px; }
+    .shop-carousel-counter { min-width: 5.5rem; color: var(--cream); font: .65rem var(--mono); text-align: center; }
+    .shop-carousel-toggle { margin-left: auto; }
+    .shop-carousel.is-expanded .shop-carousel-viewport { overflow: visible; }
+    .shop-carousel.is-expanded .shop-track { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); transform: none !important; }
+    .shop-carousel.is-expanded .shop-track > .product { flex: initial; }
     .product {
       position: relative;
       display: flex;
@@ -274,7 +284,7 @@
       font: 800 .55rem var(--mono);
     }
     .product-image { position: relative; display: grid; width: 100%; aspect-ratio: 1 / 1; margin: 0 0 .45rem; place-items: center; overflow: hidden; border-radius: 10px; background: #ffffff; color: var(--green); }
-    .sticker-grid .product-image { background: #080d0a; color: var(--gold); }
+    .shop-track > .product[data-category="Stickers"] .product-image { background: #080d0a; color: var(--gold); }
     .product-placeholder { font: 1.65rem var(--display); }
     .product-image img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; }
     .product h3 { min-height: 2.25em; margin: 0 0 .25rem; color: var(--green); font: 1rem/.98 var(--display); text-transform: uppercase; }
@@ -447,7 +457,8 @@
       .issue-launch { padding: 1.25rem 1.5rem; }
       .issue-launch .button-row { grid-template-columns: 1fr 1fr; }
       .weather-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-      .product-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+      .shop-track > .product { flex-basis: calc((100% - 1.1rem) / 3); }
+      .shop-carousel.is-expanded .shop-track { grid-template-columns: repeat(3, minmax(0, 1fr)); }
       .magazine-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
       .roadmap { grid-template-columns: repeat(3, minmax(0, 1fr)); }
       .directory { grid-template-columns: repeat(4, minmax(0, 1fr)); }
@@ -460,7 +471,7 @@
       .nav-rows { display: flex; justify-content: space-between; }
       main { padding-top: 1.15rem; }
       .hero h1 { font-size: 6.3rem; }
-      .product-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+      .shop-carousel.is-expanded .shop-track { grid-template-columns: repeat(4, minmax(0, 1fr)); }
     }
     @media (prefers-reduced-motion: reduce) {
       html { scroll-behavior: auto; }
@@ -565,10 +576,18 @@
         </div>
         <input class="shop-search" id="shop-search" type="search" aria-label="Search products by title" placeholder="Search products…">
       </div>
-      <div class="product-grid" id="product-grid"></div>
-      <h3 class="subhead">New: The graffiti sticker pack</h3>
-      <p class="muted" style="margin:.2rem 0 .55rem;font-size:.75rem">All 12 designs: 4&quot; die-cut stickers • $6 → $5.10 each</p>
-      <div class="product-grid sticker-grid" id="sticker-grid"></div>
+      <p class="muted" style="margin:.2rem 0 .55rem;font-size:.75rem">Tees, hoodies, hats, and all 12 graffiti sticker designs • 4&quot; die-cut stickers • $6 → $5.10 each</p>
+      <div class="shop-carousel" id="shop-carousel" role="region" aria-roledescription="carousel" aria-label="Shop products">
+        <div class="shop-carousel-viewport" id="shop-carousel-viewport">
+          <div class="shop-track" id="product-grid"></div>
+        </div>
+        <div class="shop-carousel-controls" role="group" aria-label="Shop carousel controls">
+          <button class="filter-pill" id="shop-prev" type="button" aria-label="Previous products" aria-controls="product-grid">←</button>
+          <span class="shop-carousel-counter" id="shop-counter" aria-live="polite"></span>
+          <button class="filter-pill" id="shop-next" type="button" aria-label="Next products" aria-controls="product-grid">→</button>
+          <button class="button shop-carousel-toggle" id="shop-view-all" type="button" aria-expanded="false" aria-controls="product-grid">View All (26)</button>
+        </div>
+      </div>
     </section>
 
     <section id="magazine" class="card forest" aria-labelledby="magazine-title">
@@ -851,6 +870,32 @@
       let activeShopFilter = "All";
       const shopFilters = document.querySelector("#shop-filters");
       const shopSearch = document.querySelector("#shop-search");
+      const shopCarousel = document.querySelector("#shop-carousel");
+      const shopTrack = document.querySelector("#product-grid");
+      const shopCounter = document.querySelector("#shop-counter");
+      const shopPrev = document.querySelector("#shop-prev");
+      const shopNext = document.querySelector("#shop-next");
+      const shopViewAll = document.querySelector("#shop-view-all");
+      let shopIndex = 0;
+      function shopCardsPerPage() {
+        return window.matchMedia("(min-width: 640px)").matches ? 3 : 1;
+      }
+      function updateShopCarousel() {
+        const visibleCards = [...shopTrack.querySelectorAll(".product:not([hidden])")];
+        const count = visibleCards.length;
+        const perPage = shopCardsPerPage();
+        const expanded = shopCarousel.classList.contains("is-expanded");
+        shopIndex = count ? Math.min(Math.floor(shopIndex / perPage) * perPage, Math.floor((count - 1) / perPage) * perPage) : 0;
+        const first = count ? (expanded ? 1 : shopIndex + 1) : 0;
+        const last = expanded ? count : Math.min(shopIndex + perPage, count);
+        shopCounter.textContent = `${first}–${last} / ${count}`;
+        shopPrev.disabled = shopNext.disabled = count <= perPage || expanded;
+        shopViewAll.textContent = expanded ? "Show Carousel" : `View All (${products.length + stickers.length})`;
+        shopViewAll.setAttribute("aria-expanded", String(expanded));
+        const card = visibleCards[0];
+        const gap = Number.parseFloat(getComputedStyle(shopTrack).columnGap) || 0;
+        shopTrack.style.transform = `translateX(-${card ? shopIndex * (card.getBoundingClientRect().width + gap) : 0}px)`;
+      }
       function updateShopProducts() {
         const cards = [...document.querySelectorAll("#shop .product")];
         for (const filter of shopFilters.querySelectorAll("[data-shop-filter]")) {
@@ -864,6 +909,8 @@
           const matchesSearch = card.querySelector("h3").textContent.toLocaleLowerCase().includes(search);
           card.hidden = !matchesCategory || !matchesSearch;
         }
+        shopIndex = 0;
+        updateShopCarousel();
       }
       shopFilters.addEventListener("click", (event) => {
         const filter = event.target.closest("[data-shop-filter]");
@@ -872,8 +919,43 @@
         updateShopProducts();
       });
       shopSearch.addEventListener("input", updateShopProducts);
-      renderProducts(document.querySelector("#product-grid"), products);
-      renderProducts(document.querySelector("#sticker-grid"), stickers);
+      shopPrev.addEventListener("click", () => {
+        const count = shopTrack.querySelectorAll(".product:not([hidden])").length;
+        const pageCount = Math.ceil(count / shopCardsPerPage());
+        shopIndex = ((Math.floor(shopIndex / shopCardsPerPage()) - 1 + pageCount) % pageCount) * shopCardsPerPage();
+        updateShopCarousel();
+      });
+      shopNext.addEventListener("click", () => {
+        const count = shopTrack.querySelectorAll(".product:not([hidden])").length;
+        const pageCount = Math.ceil(count / shopCardsPerPage());
+        shopIndex = ((Math.floor(shopIndex / shopCardsPerPage()) + 1) % pageCount) * shopCardsPerPage();
+        updateShopCarousel();
+      });
+      shopViewAll.addEventListener("click", () => {
+        shopCarousel.classList.toggle("is-expanded");
+        shopIndex = 0;
+        updateShopCarousel();
+      });
+      let shopPaused = false;
+      shopCarousel.addEventListener("pointerenter", () => { shopPaused = true; });
+      shopCarousel.addEventListener("pointerleave", () => { shopPaused = false; });
+      shopCarousel.addEventListener("focusin", () => { shopPaused = true; });
+      shopCarousel.addEventListener("focusout", (event) => {
+        if (!shopCarousel.contains(event.relatedTarget)) shopPaused = false;
+      });
+      shopCarousel.addEventListener("touchstart", () => { shopPaused = true; }, { passive: true });
+      shopCarousel.addEventListener("touchend", () => { shopPaused = false; }, { passive: true });
+      shopCarousel.addEventListener("touchcancel", () => { shopPaused = false; }, { passive: true });
+      window.addEventListener("resize", updateShopCarousel);
+      window.setInterval(() => {
+        if (shopPaused || document.hidden || shopCarousel.classList.contains("is-expanded") || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+        const count = shopTrack.querySelectorAll(".product:not([hidden])").length;
+        const pageCount = Math.ceil(count / shopCardsPerPage());
+        if (pageCount < 2) return;
+        shopIndex = ((Math.floor(shopIndex / shopCardsPerPage()) + 1) % pageCount) * shopCardsPerPage();
+        updateShopCarousel();
+      }, 5000);
+      renderProducts(document.querySelector("#product-grid"), [...products, ...stickers]);
       updateShopProducts();
 
       function normalizeSlug(value) {
@@ -902,8 +984,7 @@
             item.price = Number.isFinite(match.price) ? match.price : undefined;
             item.productUrl = match.storeUrl || PRINTIFY_SHOP_URL;
           }
-          renderProducts(document.querySelector("#product-grid"), products);
-          renderProducts(document.querySelector("#sticker-grid"), stickers);
+          renderProducts(document.querySelector("#product-grid"), [...products, ...stickers]);
           updateShopProducts();
         })
         .catch((error) => {
