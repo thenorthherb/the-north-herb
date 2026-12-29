@@ -182,6 +182,62 @@ test("applies an approved edit to main with a trailing slash using the current G
   });
 });
 
+test("commits rules.html to main and returns CORS headers", async () => {
+  const requests = [];
+  globalThis.fetch = async (url, options) => {
+    requests.push({ url: String(url), options });
+    if (options.method !== "PUT") {
+      return Response.json({ sha: "current-sha" });
+    }
+    return Response.json({
+      commit: { html_url: "https://github.com/thenorthherb/the-north-herb/commit/abc123" },
+    });
+  };
+
+  const response = await worker.fetch(
+    makeRequest({
+      path: "/apply",
+      body: {
+        path: "rules.html",
+        message: "Update rules",
+        content: "<h1>Rules</h1>\n",
+      },
+    }),
+    env,
+  );
+
+  assert.equal(response.status, 200);
+  assert.equal(
+    response.headers.get("Access-Control-Allow-Origin"),
+    "https://thenorthherb.github.io",
+  );
+  assert.match(requests[0].url, /\/contents\/rules\.html\?ref=main$/);
+  assert.deepEqual(JSON.parse(requests[1].options.body), {
+    message: "Update rules",
+    content: "PGgxPlJ1bGVzPC9oMT4K",
+    branch: "main",
+    sha: "current-sha",
+  });
+});
+
+test("allows CORS preflight requests for apply", async () => {
+  const response = await worker.fetch(
+    makeRequest({ method: "OPTIONS", path: "/apply" }),
+    env,
+  );
+
+  assert.equal(response.status, 204);
+  assert.equal(
+    response.headers.get("Access-Control-Allow-Origin"),
+    "https://thenorthherb.github.io",
+  );
+  assert.equal(response.headers.get("Access-Control-Allow-Methods"), "POST, OPTIONS");
+  assert.equal(
+    response.headers.get("Access-Control-Allow-Headers"),
+    "Content-Type, X-Builder-Passcode",
+  );
+});
+
 test("rejects unsafe apply paths before calling GitHub", async () => {
   let upstreamCalled = false;
   globalThis.fetch = async () => {
