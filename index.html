@@ -189,6 +189,11 @@
     .hero-copy { max-width: 650px; margin: .8rem 0; font-size: .98rem; }
     .button-row { display: grid; grid-template-columns: 1fr 1fr; gap: .55rem; }
     .legal-note { margin: .65rem 0 0; font: .65rem var(--mono); }
+    .issue-launch { padding: 1rem; border-color: var(--gold); background: var(--deep); color: var(--cream); }
+    .issue-launch h2 { margin: 0 0 .45rem; color: var(--gold); font: 2rem/.95 var(--display); text-transform: uppercase; }
+    .issue-launch p { margin: 0 0 .75rem; font-size: .82rem; }
+    .issue-launch .button-row { grid-template-columns: 1fr; }
+    .issue-launch .button-secondary { border-color: var(--gold); background: transparent; color: var(--cream); }
     .jump-title { margin: 1rem 0 .35rem; font: 800 .65rem var(--mono); letter-spacing: .08em; }
     .jump-links { display: flex; flex-wrap: wrap; gap: .35rem; }
     .jump-links a { color: var(--green); font-size: .72rem; font-weight: 800; text-underline-offset: 3px; }
@@ -417,6 +422,21 @@
     .footer-bottom { margin-top: .85rem; padding-top: .65rem; border-top: 1px solid #344238; color: #c5d0c2; font-size: .65rem; }
     .footer-bottom p { margin: .25rem 0; }
     .footer-legal { color: var(--gold); font: 700 .62rem var(--mono); }
+    .compliance-bar {
+      position: fixed;
+      z-index: 10;
+      right: 0;
+      bottom: 0;
+      left: 0;
+      padding: .6rem 1rem calc(.6rem + env(safe-area-inset-bottom));
+      border-top: 2px solid var(--gold);
+      background: var(--deep);
+      color: var(--cream);
+      font: 700 .62rem/1.35 var(--mono);
+      letter-spacing: .04em;
+      text-align: center;
+    }
+    body { padding-bottom: 3.2rem; }
     [hidden] { display: none !important; }
     @media (min-width: 620px) {
       .wrap { width: min(100% - 3rem, 980px); }
@@ -424,6 +444,8 @@
       .nav-row a { padding: .35rem .65rem; font-size: .67rem; }
       .card { padding: 1.25rem; margin-bottom: 1rem; }
       .hero { padding: 1.5rem; }
+      .issue-launch { padding: 1.25rem 1.5rem; }
+      .issue-launch .button-row { grid-template-columns: 1fr 1fr; }
       .weather-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
       .product-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
       .magazine-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
@@ -489,6 +511,16 @@
       <div class="dispatches">
         <h2>LATEST DISPATCHES</h2>
         <ul class="dispatch-list" id="dispatch-list"><li>Loading the latest stories…</li></ul>
+      </div>
+    </section>
+
+    <section class="card issue-launch" aria-labelledby="issue-launch-title">
+      <p class="kicker">NEXT DISPATCH • JANUARY 15, 2027</p>
+      <h2 id="issue-launch-title">Issue #2 drops Jan 15, 2027</h2>
+      <p>The next Northeast dispatch is in the works. Read Issue #1 or get your story in front of our readers.</p>
+      <div class="button-row">
+        <a class="button button-lime" href="https://thenorthherb.gumroad.com" target="_blank" rel="noopener noreferrer">Read Issue #1</a>
+        <a class="button button-secondary" href="#pitch-form">Partner / Feature in Issue #2</a>
       </div>
     </section>
 
@@ -669,6 +701,7 @@
       <p>Nothing here is medical or legal advice. Know and follow your local laws.</p>
     </div>
   </footer>
+  <aside class="compliance-bar" aria-label="Compliance notice">21+ ONLY • EDUCATIONAL &amp; NORTHEAST CULTURE • NFS (NO CANNABIS SOLD)</aside>
 
   <script>
     (() => {
@@ -756,6 +789,7 @@
             const productImage = document.createElement("img");
             productImage.alt = item.name;
             productImage.loading = "lazy";
+            productImage.decoding = "async";
             productImage.onerror = () => productImage.remove();
             productImage.src = item.imageUrl;
             image.append(productImage);
@@ -995,6 +1029,7 @@
           image.src = `assets/ig/${person.handle}.jpg`;
           image.alt = "";
           image.loading = "lazy";
+          image.decoding = "async";
           image.referrerPolicy = "no-referrer";
           const localAvatarExtensions = ["jpg", "png", "webp"];
           let localAvatarIndex = 0;

@@ -19,6 +19,7 @@
     * { box-sizing: border-box; }
     body {
       margin: 0;
+      padding-bottom: 3.5rem;
       background: var(--cream);
       color: var(--ink);
       font: 16px/1.65 system-ui, -apple-system, "Segoe UI", sans-serif;
@@ -90,6 +91,20 @@
       font-size: .9rem;
       text-align: center;
     }
+    .compliance-bar {
+      position: fixed;
+      z-index: 10;
+      right: 0;
+      bottom: 0;
+      left: 0;
+      padding: .65rem 1rem calc(.65rem + env(safe-area-inset-bottom));
+      border-top: 2px solid var(--gold);
+      background: var(--green);
+      color: var(--cream);
+      font: 700 .7rem/1.35 ui-monospace, Menlo, monospace;
+      letter-spacing: .03em;
+      text-align: center;
+    }
   </style>
 </head>
 <body>
@@ -111,6 +126,7 @@
   </main>
 
   <footer class="site-footer">Educational only • NFS • 21+ • @thenorthherb</footer>
+  <aside class="compliance-bar" aria-label="Compliance notice">21+ ONLY • EDUCATIONAL &amp; NORTHEAST CULTURE • NFS (NO CANNABIS SOLD)</aside>
 
   <script>
     (() => {
