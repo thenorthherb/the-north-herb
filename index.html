@@ -1086,22 +1086,13 @@
         if (person.handle) {
           const image = document.createElement("img");
           image.className = "avatar-image";
-          image.src = `assets/ig/${person.handle}.jpg`;
           image.alt = "";
           image.loading = "lazy";
           image.decoding = "async";
-          image.referrerPolicy = "no-referrer";
-          const localAvatarExtensions = ["jpg", "png", "webp"];
-          let localAvatarIndex = 0;
-          image.src = `assets/ig/${person.handle}.${localAvatarExtensions[localAvatarIndex]}`;
-          image.onerror = () => {
-            localAvatarIndex += 1;
-            if (localAvatarIndex < localAvatarExtensions.length) {
-              image.src = `assets/ig/${person.handle}.${localAvatarExtensions[localAvatarIndex]}`;
-              return;
-            }
-            image.remove();
-          };
+          image.onerror = () => image.remove();
+          const monogram = person.monogram.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+          const placeholder = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><rect width="100" height="100" fill="#153323"/><path d="M50 19c-15 12-21 25-17 38 4 12 16 18 17 18s13-6 17-18c4-13-2-26-17-38Z" fill="#9dc43b"/><path d="M50 32v32" stroke="#153323" stroke-width="3"/><text x="50" y="89" fill="#f5efe0" font-family="Arial,sans-serif" font-size="16" font-weight="700" text-anchor="middle">${monogram}</text></svg>`;
+          image.src = `data:image/svg+xml,${encodeURIComponent(placeholder)}`;
           avatar.append(image);
         }
         return avatar;
