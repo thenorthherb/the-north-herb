@@ -41,6 +41,16 @@
       font-weight: 700;
       text-decoration: none;
     }
+    .header-inner { display: flex; align-items: center; justify-content: space-between; gap: 1rem; }
+    .top-nav { display: flex; flex-wrap: wrap; gap: .35rem; }
+    .top-nav a {
+      padding: .3rem .55rem;
+      border: 1px solid var(--gold);
+      border-radius: 999px;
+      color: var(--cream);
+      font: 700 .7rem/1.2 ui-monospace, Menlo, monospace;
+      text-decoration: none;
+    }
     main { padding-block: 2rem 3rem; }
     .back-link {
       display: inline-block;
@@ -111,6 +121,7 @@
   <header class="site-header">
     <div class="header-inner">
       <a class="brand" href="index.html">The North Herb</a>
+      <nav class="top-nav" aria-label="Main navigation"><a href="rules.html">Rules &amp; Legal</a></nav>
     </div>
   </header>
 

@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0b1610">
+  <meta name="description" content="The North Herb community rules and legal notice. Educational only • NFS • 21+.">
+  <link rel="icon" href="./assets/icon.svg" type="image/svg+xml">
+  <title>Rules &amp; Legal — The North Herb</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      --pine: #0b1610;
+      --green: #153323;
+      --deep: #060b08;
+      --cream: #f5efe0;
+      --gold: #e5b817;
+      --lime: #9dc43b;
+      --ink: #142119;
+      --line: #09120d;
+      --mono: ui-monospace, Menlo, monospace;
+      --display: Impact, "Arial Narrow", sans-serif;
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; padding-bottom: 3.2rem; background: var(--pine); color: var(--cream); font: 16px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif; }
+    a { color: inherit; }
+    .wrap { width: min(100% - 2rem, 980px); margin-inline: auto; }
+    .ticker { padding: .42rem 0; background: #b51d24; color: white; font: 800 .67rem/1.2 var(--mono); letter-spacing: .08em; text-align: center; text-transform: uppercase; }
+    .ticker-inner { display: flex; justify-content: center; flex-wrap: wrap; gap: .2rem .8rem; }
+    .site-header { padding: .85rem 0 .75rem; border-bottom: 1px solid #26362a; }
+    .masthead { display: flex; align-items: center; justify-content: space-between; gap: .75rem; }
+    .brand, .footer-brand { color: var(--cream); font: 1.25rem/1 var(--display); letter-spacing: .04em; text-decoration: none; }
+    .handle { flex: 0 0 auto; padding: .43rem .72rem; border: 1px solid var(--lime); border-radius: 999px; color: var(--lime); font: 700 .72rem/1 var(--mono); text-decoration: none; }
+    .nav-rows { display: grid; gap: .35rem; margin-top: .75rem; }
+    .nav-row { display: flex; flex-wrap: wrap; gap: .28rem; }
+    .nav-row a { padding: .27rem .5rem; border: 1px solid #34463a; border-radius: 999px; color: #d4ddce; font: 700 .62rem/1.2 var(--mono); letter-spacing: .04em; text-decoration: none; }
+    .nav-row a:hover, .nav-row a:focus-visible { border-color: var(--lime); color: var(--lime); }
+    main { padding: .9rem 0 2rem; }
+    .card { margin: 0 0 .9rem; padding: 1rem; border: 2px solid var(--line); border-radius: 14px; }
+    .forest { background: var(--green); color: var(--cream); }
+    .kicker { margin: 0 0 .38rem; font: 800 .67rem var(--mono); letter-spacing: .1em; text-transform: uppercase; }
+    .section-title { margin: 0 0 .7rem; color: var(--lime); font: 2.5rem/.9 var(--display); text-transform: uppercase; }
+    .rules-grid { display: grid; gap: .55rem; }
+    .rule-card { padding: .85rem; border: 2px solid var(--line); border-radius: 12px; }
+    .rule-card h3 { margin: 0 0 .45rem; color: var(--lime); font: 1.4rem/.95 var(--display); text-transform: uppercase; }
+    .rule-card h2 { margin: 0 0 .45rem; color: var(--lime); font: 1.4rem/.95 var(--display); text-transform: uppercase; }
+    .rule-card ul { display: grid; gap: .36rem; margin: 0; padding: 0; list-style: none; }
+    .rule-card li { display: grid; grid-template-columns: 1.1rem 1fr; gap: .35rem; font-size: .72rem; line-height: 1.4; }
+    .rule-card li b { color: var(--gold); font-family: var(--mono); }
+    .legal-card { background: var(--cream); color: var(--ink); }
+    .legal-card h3 { color: var(--green); }
+    .legal-card h2 { color: var(--green); }
+    .legal-card li b { color: #b51d24; }
+    .back-link { display: inline-block; margin-top: .8rem; color: var(--lime); font: 700 .72rem var(--mono); text-underline-offset: 3px; }
+    .site-footer { padding: 1.1rem 0 1.5rem; border-top: 1px solid #344238; }
+    .footer-brand { display: inline-block; color: var(--lime); font-size: 1.8rem; }
+    .footer-tagline { max-width: 380px; margin: .35rem 0 .85rem; color: #c5d0c2; font-size: .78rem; }
+    .footer-links { display: grid; grid-template-columns: 1fr 1fr; gap: .8rem; }
+    .footer-links h2 { margin: 0 0 .3rem; color: var(--lime); font: 800 .65rem var(--mono); }
+    .footer-links a { display: block; width: fit-content; margin: .18rem 0; color: var(--lime); font-size: .72rem; text-decoration: none; }
+    .footer-bottom { margin-top: .85rem; padding-top: .65rem; border-top: 1px solid #344238; color: #c5d0c2; font-size: .65rem; }
+    .footer-bottom p { margin: .25rem 0; }
+    .footer-legal { color: var(--gold); font: 700 .62rem var(--mono); }
+    .compliance-bar { position: fixed; z-index: 10; right: 0; bottom: 0; left: 0; padding: .6rem 1rem calc(.6rem + env(safe-area-inset-bottom)); border-top: 2px solid var(--gold); background: var(--deep); color: var(--cream); font: 700 .62rem/1.35 var(--mono); letter-spacing: .03em; text-align: center; }
+    @media (min-width: 620px) {
+      .wrap { width: min(100% - 3rem, 980px); }
+      .nav-row a { padding: .35rem .65rem; font-size: .67rem; }
+      .card { padding: 1.25rem; }
+      .rules-grid { grid-template-columns: 1fr 1fr; }
+    }
+    @media (min-width: 860px) { .nav-rows { display: flex; justify-content: space-between; } }
+  </style>
+</head>
+<body>
+  <div class="ticker"><div class="wrap ticker-inner"><span>LATEST / WICKED TRENDING</span><span>STATE: ONE VOTE — COMMENT YES OR WICKED FALSE</span></div></div>
+  <header class="site-header">
+    <div class="wrap">
+      <div class="masthead">
+        <a class="brand" href="index.html#top">THE NORTH HERB</a>
+        <a class="handle" href="https://instagram.com/thenorthherb" target="_blank" rel="noopener noreferrer">@thenorthherb ↗</a>
+      </div>
+      <nav class="nav-rows" aria-label="Main navigation">
+        <div class="nav-row"><a href="index.html#weather">WEATHER</a><a href="index.html#shop">SHOP</a><a href="index.html#magazine">MAGAZINE</a><a href="index.html#featured">FEATURED</a><a href="rules.html" aria-current="page">RULES &amp; LEGAL</a></div>
+        <div class="nav-row"><a href="index.html#tools">TOOLS</a><a href="index.html#featured">PITCH</a><a href="https://instagram.com/thenorthherbmag" target="_blank" rel="noopener noreferrer">BACKUP ↗</a></div>
+      </nav>
+    </div>
+  </header>
+  <main class="wrap">
+    <section class="card forest" aria-labelledby="rules-title">
+      <p class="kicker">A QUICK WORD BEFORE YOU GO</p><h1 class="section-title" id="rules-title">Rules &amp; legal</h1>
+      <div class="rules-grid">
+        <article class="rule-card forest"><h2>Respect the North</h2><ul>
+          <li><b>✕</b><span>Be kind. No harassment, threats, hate, or personal attacks.</span></li>
+          <li><b>✕</b><span>No spam, scams, impersonation, or misleading promotions.</span></li>
+          <li><b>✕</b><span>Protect privacy. Never share someone’s private information.</span></li>
+          <li><b>✕</b><span>No sourcing, buying, selling, or arranging cannabis transactions.</span></li>
+          <li><b>✕</b><span>Keep it educational; no instructions for illegal activity.</span></li>
+          <li><b>✕</b><span>Respect local laws, community spaces, and one another.</span></li>
+        </ul></article>
+        <article class="rule-card legal-card"><h2>Educational only. NFS. 21+.</h2><ul>
+          <li><b>§</b><span>Content is for adults 21+ and informational purposes only.</span></li>
+          <li><b>§</b><span>We do not sell cannabis or facilitate its sale.</span></li>
+          <li><b>§</b><span>Not medical advice. Consult a qualified health professional.</span></li>
+          <li><b>§</b><span>Not legal advice. Consult a qualified attorney.</span></li>
+          <li><b>§</b><span>Laws differ by location; know and follow your local laws.</span></li>
+          <li><b>§</b><span>Use responsibly. Keep cannabis away from minors and pets.</span></li>
+        </ul></article>
+      </div>
+      <a class="back-link" href="index.html">← Back to Zine</a>
+    </section>
+  </main>
+  <footer class="site-footer wrap">
+    <a class="footer-brand" href="index.html#top">THE NORTH HERB</a>
+    <p class="footer-tagline">Reporting from the cold end of the map. Grow guides, genetics, honest reviews, and the people building Northeast cannabis culture.</p>
+    <div class="footer-links">
+      <div><h2>EXPLORE</h2><a href="index.html#weather">Weather</a><a href="index.html#shop">Shop</a><a href="index.html#magazine">Magazine</a><a href="index.html#featured">Featured</a><a href="index.html#tools">Tools</a><a href="rules.html">Rules &amp; Legal</a></div>
+      <div><h2>CONTACT</h2><a href="https://instagram.com/thenorthherb" target="_blank" rel="noopener noreferrer">@thenorthherb ↗</a><a href="https://instagram.com/thenorthherbmag" target="_blank" rel="noopener noreferrer">Backup ↗</a><a href="index.html#featured">Pitch a feature</a></div>
+    </div>
+    <div class="footer-bottom">
+      <p>© 2026 The North Herb. All rights reserved.</p>
+      <p class="footer-legal">EDUCATIONAL ONLY • NFS • 21+</p>
+      <p>Nothing here is medical or legal advice. Know and follow your local laws.</p>
+    </div>
+  </footer>
+  <aside class="compliance-bar" aria-label="Compliance notice">21+ ONLY • EDUCATIONAL &amp; NORTHEAST CULTURE • NFS (NO CANNABIS SOLD)</aside>
+</body>
+</html>

@@ -19,6 +19,8 @@ main{width:min(100% - 1.5rem,760px);margin:.8rem auto 2rem;display:grid;gap:.7re
 #unlock-submit{background:var(--green);color:var(--cream);border-color:var(--green);font-weight:700}
 #unlock-error{min-height:1.4em;margin:.4rem 0 0;color:#8e1d27;font-size:.88rem}
 .header-actions{display:flex;gap:.45rem}
+.top-nav{display:flex;gap:.35rem}
+.top-nav a{padding:.35rem .6rem;border:1px solid var(--gold);border-radius:999px;color:var(--cream);font-size:.82rem;font-weight:700;text-decoration:none;white-space:nowrap}
 details,#log{background:var(--white);border:1px solid var(--line);border-radius:12px;padding:.75rem}
 summary{font-weight:700;color:var(--green);cursor:pointer}
 .settings{display:grid;gap:.5rem;margin-top:.6rem}
@@ -53,7 +55,7 @@ button:disabled{opacity:.65;cursor:wait}
 </style>
 </head>
 <body>
-<header><h1>Marley — The North Herb</h1><div class="header-actions" id="header-actions" hidden><button type="button" id="new-chat">New chat</button><button type="button" id="lock-chat">Lock</button></div></header>
+<header><h1>Marley — The North Herb</h1><nav class="top-nav" aria-label="Main navigation"><a href="rules.html">Rules &amp; Legal</a></nav><div class="header-actions" id="header-actions" hidden><button type="button" id="new-chat">New chat</button><button type="button" id="lock-chat">Lock</button></div></header>
 <main>
 <section id="unlock-screen" aria-labelledby="unlock-title">
 <h2 id="unlock-title">Owner access</h2>
