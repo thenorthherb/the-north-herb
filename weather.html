@@ -1,0 +1,227 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0b1610">
+  <meta name="description" content="Live weather report for Portland, Concord, and Boston from The North Herb. Educational only • NFS • 21+.">
+  <link rel="icon" href="./assets/icon.svg" type="image/svg+xml">
+  <title>Weather Report — The North Herb</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      --pine: #0b1610;
+      --green: #153323;
+      --deep: #060b08;
+      --cream: #f5efe0;
+      --red: #b51d24;
+      --gold: #e5b817;
+      --lime: #9dc43b;
+      --line: #09120d;
+      --mono: ui-monospace, Menlo, monospace;
+      --display: Impact, "Arial Narrow", sans-serif;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      padding-bottom: 80px;
+      background: var(--pine);
+      color: var(--cream);
+      font: 16px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif;
+    }
+    a { color: inherit; }
+    button, input { font: inherit; }
+    a:focus-visible, button:focus-visible {
+      outline: 3px solid var(--lime);
+      outline-offset: 3px;
+    }
+    .wrap { width: min(100% - 2rem, 980px); margin-inline: auto; }
+    main { padding: .9rem 0 2rem; }
+    .page-links { display: flex; flex-wrap: wrap; gap: .4rem 1rem; margin: 0 0 .7rem; }
+    .back-link, .tools-link {
+      color: var(--lime);
+      font: 700 .72rem var(--mono);
+      text-underline-offset: 3px;
+    }
+    .card {
+      margin: 0 0 .9rem;
+      padding: 1rem;
+      border: 2px solid var(--line);
+      border-radius: 14px;
+    }
+    .forest { background: var(--green); color: var(--cream); }
+    .weather { border-top: 5px solid var(--gold); }
+    .section-head { display: flex; justify-content: space-between; align-items: start; gap: .7rem; }
+    .kicker {
+      margin: 0 0 .38rem;
+      font: 800 .67rem var(--mono);
+      letter-spacing: .1em;
+      text-transform: uppercase;
+    }
+    .section-title {
+      margin: 0 0 .8rem;
+      color: var(--lime);
+      font: 2rem/.95 var(--display);
+      letter-spacing: .025em;
+      text-transform: uppercase;
+    }
+    .refresh {
+      min-height: 38px;
+      padding: .42rem .65rem;
+      border: 1px solid var(--lime);
+      border-radius: 8px;
+      background: transparent;
+      color: var(--lime);
+      font: 700 .7rem var(--mono);
+      cursor: pointer;
+    }
+    .weather-grid { display: grid; gap: .55rem; }
+    .weather-city { padding: .75rem; border: 1px solid #45604a; border-radius: 10px; }
+    .weather-city h2 { margin: 0; color: var(--gold); font: 1.28rem/.95 var(--display); text-transform: uppercase; }
+    .weather-temp { display: flex; align-items: baseline; gap: .5rem; margin: .28rem 0; }
+    .weather-temp strong { font: 2rem/.95 var(--display); }
+    .weather-temp span { font: .68rem var(--mono); }
+    .weather-stats, .weather-tomorrow { margin: .2rem 0 0; font-size: .72rem; }
+    .weather-city a { display: inline-block; margin-top: .4rem; color: var(--lime); font: 700 .65rem var(--mono); text-underline-offset: 3px; }
+    .snapshot { margin: .65rem 0 0; color: #c7d1c3; font: .62rem var(--mono); }
+    .compliance-bar {
+      position: fixed;
+      z-index: 10;
+      right: 0;
+      bottom: 0;
+      left: 0;
+      padding: .6rem 1rem calc(.6rem + env(safe-area-inset-bottom));
+      border-top: 2px solid var(--gold);
+      background: var(--deep);
+      color: var(--cream);
+      font: 700 .62rem/1.35 var(--mono);
+      letter-spacing: .04em;
+      text-align: center;
+    }
+    @media (min-width: 620px) {
+      .wrap { width: min(100% - 3rem, 980px); }
+      .card { padding: 1.25rem; }
+      .weather-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    }
+  </style>
+</head>
+<body>
+  <main class="wrap">
+    <nav class="page-links" aria-label="Page links">
+      <a class="back-link" href="index.html">← Back to Zine</a>
+      <a class="tools-link" href="tools.html">Frost Helper &amp; VPD Calculator →</a>
+    </nav>
+    <section class="card forest weather" aria-labelledby="weather-title">
+      <div class="section-head">
+        <div>
+          <p class="kicker">OUTSIDE IN THE NORTH</p>
+          <h1 class="section-title" id="weather-title">Weather report</h1>
+        </div>
+        <button class="refresh" id="weather-refresh" type="button">Refresh</button>
+      </div>
+      <div class="weather-grid" id="weather-grid" aria-live="polite"></div>
+      <p class="snapshot" id="weather-status">Snapshot: Dec 27, 2026 • 8:00 PM ET. Refresh for live readings.</p>
+    </section>
+  </main>
+  <aside class="compliance-bar" aria-label="Compliance notice">21+ ONLY • EDUCATIONAL &amp; NORTHEAST CULTURE • NFS (NO CANNABIS SOLD)</aside>
+  <script>
+    const cities = [
+      { name: "Portland, ME", lat: 43.6591, lon: -70.2568, nws: "https://forecast.weather.gov/MapClick.php?lat=43.66&lon=-70.26", fallback: [36, 31, 4, "NE", 79, 43, 31, 3, "Heavy rain, H 46° / L 36°, precip. 100%."] },
+      { name: "Concord, NH", lat: 43.2081, lon: -71.5376, nws: "https://forecast.weather.gov/MapClick.php?lat=43.21&lon=-71.54", fallback: [36, 31, 2, "NW", 76, 42, 25, 5, "Heavy rain, H 45° / L 33°, precip. 100%."] },
+      { name: "Boston, MA", lat: 42.3601, lon: -71.0589, nws: "https://forecast.weather.gov/MapClick.php?lat=42.36&lon=-71.06", fallback: [38, 33, 1, "NW", 74, 49, 32, 1, "Heavy rain, H 51° / L 38°, precip. 100%."] }
+    ];
+    const weatherGrid = document.querySelector("#weather-grid");
+    const weatherStatus = document.querySelector("#weather-status");
+    const WEATHER_REFRESH_INTERVAL = 15 * 60 * 1000;
+    let weatherRefreshInProgress = false;
+    let lastWeatherAttempt = 0;
+    const cardinal = (direction) => ["N", "NE", "E", "SE", "S", "SW", "W", "NW"][Math.round(direction / 45) % 8];
+    function weatherCard(city, values) {
+      const [temp, feels, wind, direction, humidity, high, low, precip, tomorrow] = values;
+      const card = document.createElement("article");
+      card.className = "weather-city";
+      const title = document.createElement("h2");
+      title.textContent = city.name;
+      const temperature = document.createElement("div");
+      temperature.className = "weather-temp";
+      const current = document.createElement("strong");
+      current.textContent = `${Math.round(temp)}°F`;
+      const apparent = document.createElement("span");
+      apparent.textContent = `FEELS LIKE ${Math.round(feels)}°`;
+      temperature.append(current, apparent);
+      const stats = document.createElement("p");
+      stats.className = "weather-stats";
+      stats.textContent = `Wind ${Math.round(wind)} mph ${direction} • Humidity ${Math.round(humidity)}% • H ${Math.round(high)}° / L ${Math.round(low)}° • Precip ${Math.round(precip)}%`;
+      const forecast = document.createElement("p");
+      forecast.className = "weather-tomorrow";
+      forecast.textContent = `Tomorrow: ${tomorrow}`;
+      const link = document.createElement("a");
+      link.href = city.nws;
+      link.target = "_blank";
+      link.rel = "noopener noreferrer";
+      link.textContent = "NWS forecast ↗";
+      card.append(title, temperature, stats, forecast, link);
+      return card;
+    }
+    function showSnapshot() {
+      weatherGrid.replaceChildren(...cities.map((city) => weatherCard(city, city.fallback)));
+      weatherStatus.textContent = "Snapshot: Dec 27, 2026 • 8:00 PM ET. Refresh for live readings.";
+    }
+    function weatherDescription(code) {
+      if (code >= 95) return "Thunderstorms";
+      if (code >= 80) return "Rain showers";
+      if (code >= 71) return "Snow";
+      if (code >= 61) return "Rain";
+      if (code >= 51) return "Drizzle";
+      if (code >= 45) return "Fog";
+      if (code >= 3) return "Cloudy";
+      if (code === 1 || code === 2) return "Partly cloudy";
+      return "Clear";
+    }
+    async function refreshWeather() {
+      if (weatherRefreshInProgress) return;
+      weatherRefreshInProgress = true;
+      lastWeatherAttempt = Date.now();
+      const button = document.querySelector("#weather-refresh");
+      button.disabled = true;
+      button.textContent = "Loading…";
+      try {
+        const readings = await Promise.all(cities.map(async (city) => {
+          const params = new URLSearchParams({
+            latitude: city.lat, longitude: city.lon,
+            current: "temperature_2m,apparent_temperature,relative_humidity_2m,wind_speed_10m,wind_direction_10m",
+            daily: "temperature_2m_max,temperature_2m_min,precipitation_probability_max,weather_code",
+            temperature_unit: "fahrenheit", wind_speed_unit: "mph",
+            timezone: "America/New_York", forecast_days: "2"
+          });
+          const response = await fetch(`https://api.open-meteo.com/v1/forecast?${params}`);
+          if (!response.ok) throw new Error(`Open-Meteo returned ${response.status}`);
+          const data = await response.json();
+          if (!data.current || !data.daily || data.daily.time.length < 2) throw new Error(`Incomplete weather data for ${city.name}`);
+          const tomorrow = `${weatherDescription(data.daily.weather_code[1])}, H ${Math.round(data.daily.temperature_2m_max[1])}° / L ${Math.round(data.daily.temperature_2m_min[1])}°, precip. ${Math.round(data.daily.precipitation_probability_max[1] || 0)}%.`;
+          return [data.current.temperature_2m, data.current.apparent_temperature, data.current.wind_speed_10m, cardinal(data.current.wind_direction_10m), data.current.relative_humidity_2m, data.daily.temperature_2m_max[0], data.daily.temperature_2m_min[0], data.daily.precipitation_probability_max[0] || 0, tomorrow];
+        }));
+        weatherGrid.replaceChildren(...cities.map((city, index) => weatherCard(city, readings[index])));
+        weatherStatus.textContent = `Live readings from Open-Meteo • Updated ${new Intl.DateTimeFormat("en-US", { timeZone: "America/New_York", hour: "numeric", minute: "2-digit", timeZoneName: "short" }).format(new Date())} • Auto-refreshes every 15 min.`;
+      } catch (error) {
+        showSnapshot();
+        weatherStatus.textContent = `Live weather unavailable (${error.message}). Showing Dec 27, 2026 • 8:00 PM ET snapshot.`;
+      } finally {
+        weatherRefreshInProgress = false;
+        button.disabled = false;
+        button.textContent = "Refresh";
+      }
+    }
+    showSnapshot();
+    weatherStatus.textContent = "Loading live readings from Open-Meteo…";
+    document.querySelector("#weather-refresh").addEventListener("click", refreshWeather);
+    void refreshWeather();
+    window.setInterval(() => {
+      if (!document.hidden) void refreshWeather();
+    }, WEATHER_REFRESH_INTERVAL);
+    document.addEventListener("visibilitychange", () => {
+      if (!document.hidden && Date.now() - lastWeatherAttempt >= WEATHER_REFRESH_INTERVAL) void refreshWeather();
+    });
+  </script>
+</body>
+</html>
