@@ -3,86 +3,1685 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#09120d">
-  <meta name="description" content="The North Herb — Northeast cannabis culture, stories, and field notes.">
-  <title>The North Herb</title>
+  <meta name="theme-color" content="#0b1610">
+  <meta name="description" content="Independent Northeast cannabis magazine published daily from Maine to Mass. Grow guides, genetics, and honest reviews. Educational only • NFS • 21+.">
+  <meta property="og:title" content="The North Herb — Northeast Cannabis Magazine">
+  <meta property="og:description" content="Independent Northeast cannabis magazine published daily from Maine to Mass. Grow guides, genetics, and honest reviews. Educational only • NFS • 21+.">
+  <meta property="og:type" content="website">
+  <meta name="twitter:card" content="summary">
+  <link rel="manifest" href="./manifest.json">
+  <link rel="icon" href="./assets/icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="./assets/icon.svg">
+  <title>The North Herb — Northeast Cannabis Magazine</title>
   <style>
     :root {
       color-scheme: dark;
-      font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
-      background: #09120d;
-      color: #f5efe0;
+      --pine: #0b1610;
+      --green: #153323;
+      --deep: #060b08;
+      --cream: #f5efe0;
+      --red: #b51d24;
+      --gold: #e5b817;
+      --lime: #9dc43b;
+      --pink: #f6d6e0;
+      --ink: #142119;
+      --muted: #677267;
+      --line: #09120d;
+      --mono: ui-monospace, Menlo, monospace;
+      --display: Impact, "Arial Narrow", sans-serif;
     }
     * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; scroll-padding-top: 1rem; }
     body {
-      display: grid;
-      min-height: 100svh;
       margin: 0;
-      padding: 2rem 1rem 4.5rem;
-      place-items: center;
+      background: var(--pine);
+      color: var(--cream);
+      font: 16px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif;
     }
-    main {
-      width: min(100%, 420px);
-      text-align: center;
-    }
-    h1 {
-      margin: 0;
-      color: #f5efe0;
-      font: 800 clamp(2.5rem, 11vw, 3.5rem)/.95 Georgia, serif;
-    }
-    p {
-      margin: .8rem 0 1.4rem;
-      color: #d3dacd;
-      line-height: 1.5;
-    }
-    nav {
-      display: grid;
-      gap: .7rem;
-    }
-    nav a {
-      display: flex;
-      min-height: 52px;
-      align-items: center;
-      justify-content: center;
-      padding: .8rem 1rem;
-      border: 2px solid #e5b817;
-      border-radius: 10px;
-      background: #153323;
-      color: #f5efe0;
-      font-weight: 750;
-      text-decoration: none;
-    }
-    nav a:focus-visible {
-      outline: 3px solid #f5efe0;
+    a { color: inherit; }
+    button, input, select, textarea { font: inherit; }
+    button, a { -webkit-tap-highlight-color: transparent; }
+    a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible {
+      outline: 3px solid var(--lime);
       outline-offset: 3px;
     }
+    .wrap { width: min(100% - 2rem, 980px); margin-inline: auto; }
+    .ticker {
+      overflow: hidden;
+      padding: .42rem 0;
+      background: var(--red);
+      color: white;
+      font: 800 .67rem/1.2 var(--mono);
+      letter-spacing: .08em;
+      text-align: center;
+      text-transform: uppercase;
+    }
+    .ticker-inner { display: flex; justify-content: center; flex-wrap: wrap; gap: .2rem .8rem; }
+    .site-header { padding: .55rem 0 .5rem; border-bottom: 1px solid #26362a; }
+    .masthead { display: flex; align-items: center; justify-content: space-between; gap: .75rem; }
+    .brand, .footer-brand {
+      color: var(--cream);
+      font: 1.25rem/1 var(--display);
+      letter-spacing: .04em;
+      text-decoration: none;
+    }
+    .handle {
+      flex: 0 0 auto;
+      padding: .43rem .72rem;
+      border: 1px solid var(--lime);
+      border-radius: 999px;
+      color: var(--lime);
+      font: 700 .72rem/1 var(--mono);
+      text-decoration: none;
+    }
+    .nav-rows { display: grid; gap: .35rem; margin-top: .75rem; }
+    .nav-row { display: flex; flex-wrap: wrap; gap: .28rem; }
+    .nav-row a {
+      padding: .27rem .5rem;
+      border: 1px solid #34463a;
+      border-radius: 999px;
+      color: #d4ddce;
+      font: 700 .62rem/1.2 var(--mono);
+      letter-spacing: .04em;
+      text-decoration: none;
+    }
+    .nav-row .install-app {
+      padding: .27rem .5rem;
+      border: 1px solid var(--lime);
+      border-radius: 999px;
+      background: var(--lime);
+      color: var(--deep);
+      font: 800 .62rem/1.2 var(--mono);
+      cursor: pointer;
+    }
+    .install-note {
+      margin: .3rem 0 0;
+      padding: .55rem .7rem;
+      border-radius: 8px;
+      background: var(--cream);
+      color: var(--ink);
+      font: .68rem/1.4 var(--mono);
+    }
+    .install-note button {
+      margin-left: .45rem;
+      border: 0;
+      background: transparent;
+      color: var(--green);
+      font-weight: 800;
+      cursor: pointer;
+    }
+    .nav-row a:hover, .nav-row a:focus-visible { border-color: var(--lime); color: var(--lime); }
+    main { padding: .9rem 0 2rem; }
+    section { scroll-margin-top: 1rem; }
+    .card {
+      overflow: hidden;
+      margin: 0 0 .9rem;
+      padding: 1rem;
+      border: 2px solid var(--line);
+      border-radius: 14px;
+    }
+    .cream { background: var(--cream); color: var(--ink); }
+    .red { background: var(--red); color: white; }
+    .forest { background: var(--green); color: var(--cream); }
+    .black { background: var(--deep); color: var(--cream); }
+    .gold { background: var(--gold); color: var(--ink); }
+    .kicker, .eyebrow, .mono { font-family: var(--mono); }
+    .kicker {
+      margin: 0 0 .38rem;
+      font-size: .67rem;
+      font-weight: 800;
+      letter-spacing: .1em;
+      text-transform: uppercase;
+    }
+    .section-title {
+      margin: 0 0 .8rem;
+      color: var(--lime);
+      font: 2rem/.95 var(--display);
+      letter-spacing: .025em;
+      text-transform: uppercase;
+    }
+    .cream .section-title, .gold .section-title { color: var(--green); }
+    .red .section-title { color: white; }
+    .muted { opacity: .77; }
+    .button {
+      display: inline-flex;
+      min-height: 44px;
+      align-items: center;
+      justify-content: center;
+      gap: .35rem;
+      padding: .7rem .9rem;
+      border: 2px solid var(--line);
+      border-radius: 10px;
+      background: var(--gold);
+      color: var(--ink);
+      font-size: .83rem;
+      font-weight: 850;
+      line-height: 1.15;
+      text-align: center;
+      text-decoration: none;
+      cursor: pointer;
+    }
+    .button-red { background: var(--red); color: white; }
+    .button-lime { background: var(--lime); color: var(--ink); }
+    .button-full { width: 100%; }
+    .promo { padding: 1rem; }
+    .promo .kicker { margin-bottom: .18rem; }
+    .promo h2 { margin: 0 0 .45rem; font: 2rem/.95 var(--display); text-transform: uppercase; }
+    .promo p { margin: 0 0 .75rem; font-size: .86rem; }
+    .hero { padding: 1.1rem; }
+    .hero-date { display: flex; flex-wrap: wrap; gap: .35rem .7rem; align-items: center; }
+    .hero-date .kicker { margin: 0; }
+    .badge {
+      display: inline-block;
+      padding: .28rem .55rem;
+      border-radius: 999px;
+      background: var(--red);
+      color: white;
+      font: 700 .65rem/1.2 var(--mono);
+    }
+    .hero h1 {
+      margin: .85rem 0 .4rem;
+      color: var(--green);
+      font: clamp(3.05rem, 13vw, 6.3rem)/.82 var(--display);
+      letter-spacing: -.01em;
+      text-transform: uppercase;
+    }
+    .hero-copy { max-width: 650px; margin: .8rem 0; font-size: .98rem; }
+    .button-row { display: grid; grid-template-columns: 1fr 1fr; gap: .55rem; }
+    .legal-note { margin: .65rem 0 0; font: .65rem var(--mono); }
+    .issue-launch { padding: 1rem; border-color: var(--gold); background: var(--deep); color: var(--cream); }
+    .issue-launch h2 { margin: 0 0 .45rem; color: var(--gold); font: 2rem/.95 var(--display); text-transform: uppercase; }
+    .issue-launch p { margin: 0 0 .75rem; font-size: .82rem; }
+    .issue-launch .button-row { grid-template-columns: 1fr; }
+    .issue-launch .button-secondary { border-color: var(--gold); background: transparent; color: var(--cream); }
+    .jump-title { margin: 1rem 0 .35rem; font: 800 .65rem var(--mono); letter-spacing: .08em; }
+    .jump-links { display: flex; flex-wrap: wrap; gap: .35rem; }
+    .jump-links a { color: var(--green); font-size: .72rem; font-weight: 800; text-underline-offset: 3px; }
+    .dispatches { margin-top: .9rem; padding-top: .75rem; border-top: 1px solid #d7cfbe; }
+    .dispatches h2 { margin: 0 0 .35rem; font: 800 .67rem var(--mono); letter-spacing: .07em; }
+    .dispatch-list { display: grid; gap: .22rem; margin: 0; padding: 0; list-style: none; }
+    .dispatch-list a { font-size: .76rem; font-weight: 700; text-decoration-color: var(--red); text-underline-offset: 3px; }
+    .dispatch-list small { margin-left: .35rem; color: var(--muted); font: .62rem var(--mono); }
+    .weather { border-top: 5px solid var(--gold); }
+    .section-head { display: flex; justify-content: space-between; align-items: start; gap: .7rem; }
+    .refresh {
+      min-height: 38px;
+      padding: .42rem .65rem;
+      border: 1px solid var(--lime);
+      border-radius: 8px;
+      background: transparent;
+      color: var(--lime);
+      font: 700 .7rem var(--mono);
+      cursor: pointer;
+    }
+    .weather-grid { display: grid; gap: .55rem; }
+    .weather-city { padding: .75rem; border: 1px solid #45604a; border-radius: 10px; }
+    .weather-city h3 { margin: 0; color: var(--gold); font: 1.28rem/.95 var(--display); text-transform: uppercase; }
+    .weather-temp { display: flex; align-items: baseline; gap: .5rem; margin: .28rem 0; }
+    .weather-temp strong { font: 2rem/.95 var(--display); }
+    .weather-temp span { font: .68rem var(--mono); }
+    .weather-stats, .weather-tomorrow { margin: .2rem 0 0; font-size: .72rem; }
+    .weather-city a { display: inline-block; margin-top: .4rem; color: var(--lime); font: 700 .65rem var(--mono); text-underline-offset: 3px; }
+    .snapshot { margin: .65rem 0 0; color: #c7d1c3; font: .62rem var(--mono); }
+    .poll-copy { margin: -.25rem 0 .75rem; font-size: .86rem; }
+    .stat-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .5rem; }
+    .stat { min-height: 90px; padding: .7rem; border: 1px solid #45604a; border-radius: 10px; background: var(--green); color: var(--cream); }
+    .stat strong { display: block; color: var(--gold); font: 2rem/.9 var(--display); }
+    .stat span { display: block; margin-top: .35rem; font-size: .7rem; line-height: 1.3; }
+    .prompt { margin: .75rem 0; font-weight: 800; }
+    .video-list { display: grid; gap: .5rem; }
+    .video-row {
+      display: flex;
+      align-items: center;
+      gap: .7rem;
+      min-height: 66px;
+      padding: .65rem;
+      border: 1px solid #45604a;
+      border-radius: 10px;
+      color: inherit;
+      text-decoration: none;
+    }
+    .play { display: grid; width: 36px; height: 36px; flex: 0 0 36px; place-items: center; border-radius: 50%; color: var(--deep); font-size: .8rem; }
+    .play-red { background: var(--red); color: white; }
+    .play-lime { background: var(--lime); }
+    .play-gold { background: var(--gold); }
+    .video-row strong { display: block; font: 1.1rem/.95 var(--display); }
+    .video-row small { color: #d0d9cb; font: .63rem var(--mono); }
+    .sale-note { margin: .75rem 0; padding: .8rem; border: 2px solid var(--line); border-radius: 10px; background: var(--gold); color: var(--ink); }
+    .sale-note strong { display: block; font: 1.28rem/.95 var(--display); text-transform: uppercase; }
+    .sale-note span { display: block; margin-top: .28rem; font: .65rem var(--mono); }
+    .shop-carousel { margin: .5rem 0; }
+    .shop-carousel-viewport { overflow: hidden; }
+    .shop-track { display: flex; gap: .55rem; transition: transform .35s ease; }
+    .shop-track > .product { flex: 0 0 100%; }
+    .shop-carousel-controls { display: flex; align-items: center; justify-content: center; gap: .5rem; margin-top: .65rem; }
+    .shop-carousel-controls button { min-height: 40px; }
+    .shop-carousel-counter { min-width: 5.5rem; color: var(--cream); font: .65rem var(--mono); text-align: center; }
+    .shop-carousel-toggle { margin-left: auto; }
+    .shop-carousel.is-expanded .shop-carousel-viewport { overflow: visible; }
+    .shop-carousel.is-expanded .shop-track { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); transform: none !important; }
+    .shop-carousel.is-expanded .shop-track > .product { flex: initial; }
+    .product {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+      padding: .65rem;
+      border: 2px solid var(--line);
+      border-radius: 11px;
+      background: var(--cream);
+      color: var(--ink);
+    }
+    .discount {
+      position: absolute;
+      z-index: 1;
+      top: .45rem;
+      right: .45rem;
+      padding: .18rem .35rem;
+      border-radius: 5px;
+      background: var(--red);
+      color: white;
+      font: 800 .55rem var(--mono);
+    }
+    .product-image { position: relative; display: grid; width: 100%; aspect-ratio: 1 / 1; margin: 0 0 .45rem; place-items: center; overflow: hidden; border-radius: 10px; background: #ffffff; color: var(--green); }
+    .shop-track > .product[data-category="Stickers"] .product-image { background: #080d0a; color: var(--gold); }
+    .product-placeholder { font: 1.65rem var(--display); }
+    .product-image img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; }
+    .product h3 { min-height: 2.25em; margin: 0 0 .25rem; color: var(--green); font: 1rem/.98 var(--display); text-transform: uppercase; }
+    .price { margin: 0; font: .68rem var(--mono); }
+    .price del { color: var(--muted); }
+    .product .product-buy { display: block; width: 100%; margin-top: auto; padding: 10px 12px; border: 2px solid #09120d; border-radius: 8px; background: #9dc43b; color: #09120d; font-weight: 700; text-align: center; text-decoration: none; }
+    .product-actions { display: flex; gap: .35rem; margin-top: auto; }
+    .product-actions .product-buy { flex: 1; margin-top: 0; }
+    .share-button {
+      min-height: 38px;
+      padding: .35rem .5rem;
+      border: 1px solid var(--green);
+      border-radius: 8px;
+      background: transparent;
+      color: var(--green);
+      font: 700 .62rem var(--mono);
+      cursor: pointer;
+    }
+    .product .share-button { flex: 0 0 auto; border-width: 2px; }
+    .share-status { align-self: center; color: var(--green); font: .55rem var(--mono); }
+    .shop-controls { display: grid; gap: .35rem; margin: .6rem 0 .75rem; }
+    .shop-controls .filter-pills { margin: 0; }
+    .shop-filter .filter-count { margin-left: .2rem; opacity: .75; }
+    .shop-search { width: 100%; min-height: 40px; padding: .45rem .6rem; border: 1px solid var(--lime); border-radius: 8px; background: var(--deep); color: var(--cream); font: .7rem var(--mono); }
+    .promo-actions { display: flex; flex-wrap: wrap; gap: .45rem; align-items: center; }
+    .promo-actions .button { flex: 1 1 auto; }
+    .promo-secondary { color: white; font: 700 .7rem var(--mono); text-underline-offset: 3px; }
+    .subhead { margin: 1rem 0 .5rem; color: var(--lime); font: 1.5rem/.95 var(--display); text-transform: uppercase; }
+    .magazine-grid { display: grid; gap: .65rem; }
+    .issue-card { padding: .9rem; border: 2px solid var(--line); border-radius: 12px; background: var(--green); }
+    .issue-card h3 { margin: 0 0 .3rem; color: var(--gold); font: 1.7rem/.95 var(--display); text-transform: uppercase; }
+    .issue-card p { margin: .25rem 0 .65rem; font-size: .82rem; }
+    .countdown { background: var(--deep); }
+    .countdown h3 { color: var(--lime); }
+    .countdown-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: .35rem; margin: .65rem 0; }
+    .count-unit { padding: .45rem .2rem; border: 1px solid var(--lime); border-radius: 7px; text-align: center; }
+    .count-unit strong { display: block; color: var(--lime); font: 1.45rem/.95 var(--display); }
+    .count-unit span { font: .52rem var(--mono); letter-spacing: .05em; }
+    .past-issues-panel { margin-top: .65rem; padding: .9rem; border: 2px solid var(--line); border-radius: 12px; }
+    .past-issues-panel h3 { margin: 0 0 .55rem; color: var(--green); font: 1.7rem/.95 var(--display); text-transform: uppercase; }
+    .past-issues-list { display: grid; gap: .5rem; margin: 0; padding: 0; list-style: none; }
+    .past-issue { padding: .65rem; border: 1px solid var(--line); border-left: 4px solid var(--gold); border-radius: 9px; }
+    .past-issue h4 { margin: 0 0 .25rem; color: var(--green); font: 1.15rem/.98 var(--display); text-transform: uppercase; }
+    .past-issue p { margin: .2rem 0 .4rem; font-size: .78rem; }
+    .past-issue a { color: var(--green); font-weight: 800; text-underline-offset: 3px; }
+    .drop-alert { margin-top: .7rem; padding-top: .65rem; border-top: 1px solid var(--line); }
+    .drop-alert h4 { margin: 0 0 .25rem; color: var(--green); font: 1.08rem/1.05 var(--display); }
+    .drop-alert p { margin: 0 0 .45rem; font-size: .76rem; }
+    .drop-alert-form { display: flex; flex-wrap: wrap; gap: .4rem; align-items: end; }
+    .drop-alert-form label { flex: 0 0 100%; font: 800 .61rem var(--mono); }
+    .drop-alert-form input { flex: 1 1 12rem; min-width: 0; min-height: 42px; padding: .55rem; border: 1px solid var(--green); border-radius: 7px; background: white; color: var(--ink); font-size: .83rem; }
+    .drop-alert-form .button { flex: 1 1 8rem; }
+    .drop-alert-status { min-height: 1.2em; margin: .4rem 0 0 !important; color: var(--green); font: .65rem var(--mono); }
+    .drop-alert-status[data-state="error"] { color: var(--red); }
+    .roadmap { display: grid; gap: .5rem; margin-top: .65rem; }
+    .roadmap-card { padding: .65rem; border: 2px solid var(--line); border-radius: 10px; background: var(--cream); color: var(--ink); }
+    .roadmap-card strong { display: block; color: var(--green); font: 1.15rem/.95 var(--display); }
+    .roadmap-card span { font: .65rem var(--mono); }
+    .spotlight { display: flex; align-items: center; gap: .8rem; }
+    .avatar-tile {
+      position: relative;
+      display: grid;
+      width: 52px;
+      height: 52px;
+      flex: 0 0 52px;
+      place-items: center;
+      overflow: hidden;
+      border: 2px solid var(--line);
+      border-radius: 10px;
+      background: var(--green);
+      color: var(--gold);
+      font: 1.55rem/.9 var(--display);
+      text-decoration: none;
+    }
+    .avatar-monogram { position: relative; z-index: 0; }
+    .avatar-image { position: absolute; z-index: 1; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+    .avatar-link { display: grid; flex: 0 0 auto; }
+    .spotlight h3 { margin: 0; color: var(--green); font: 1.5rem/.95 var(--display); text-transform: uppercase; }
+    .spotlight p { margin: .2rem 0 0; font-size: .76rem; }
+    .spotlight-name { color: inherit; text-decoration: none; }
+    .confirmed { margin-left: auto; padding: .35rem; border: 1px dashed var(--green); border-radius: 6px; font: 700 .55rem var(--mono); }
+    .filter-pills { display: flex; flex-wrap: wrap; gap: .35rem; margin: .75rem 0; }
+    .filter-pill {
+      min-height: 38px;
+      padding: .42rem .62rem;
+      border: 1px solid var(--green);
+      border-radius: 999px;
+      background: transparent;
+      color: var(--green);
+      font: 700 .63rem var(--mono);
+      cursor: pointer;
+    }
+    .filter-pill[aria-pressed="true"] { background: var(--green); color: var(--cream); }
+    #featured .filter-pills { display: flex; flex-wrap: wrap; gap: .35rem; }
+    #featured .filter-pill {
+      min-height: 38px;
+      padding: .42rem .62rem;
+      border: 2px solid #09120d;
+      border-radius: 999px;
+      background: #f5efe0;
+      color: #09120d;
+      font: 700 .63rem var(--mono);
+      cursor: pointer;
+    }
+    #featured .filter-pill[aria-pressed="true"] { background: #e5b817; color: #09120d; }
+    .featured-carousel { margin-top: .65rem; }
+    .featured-carousel-viewport { overflow: hidden; }
+    #featured .directory { display: flex; gap: .5rem; transition: transform .35s ease; }
+    #featured .directory > .person { flex: 0 0 calc((100% - .5rem) / 2); min-width: 0; }
+    .featured-carousel-controls { display: flex; align-items: center; justify-content: center; flex-wrap: wrap; gap: .45rem; margin-top: .6rem; }
+    .featured-carousel-controls button { min-height: 40px; }
+    .featured-carousel-counter { min-width: 6rem; color: var(--cream); font: .65rem var(--mono); text-align: center; }
+    .featured-carousel-toggle { margin-left: auto; }
+    .featured-carousel.is-expanded .featured-carousel-viewport { overflow: visible; }
+    #featured .featured-carousel.is-expanded .directory { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); transform: none !important; }
+    #featured .featured-carousel.is-expanded .directory > .person { flex: initial; }
+    .directory { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .5rem; }
+    .person { padding: .55rem; border: 2px solid var(--line); border-radius: 10px; background: var(--cream); color: var(--ink); }
+    .person-top { display: flex; align-items: center; gap: .45rem; }
+    .person .avatar-tile { width: 48px; height: 48px; flex-basis: 48px; font-size: 1.1rem; }
+    .person h3 { margin: 0; color: var(--green); font: 1rem/.95 var(--display); text-transform: uppercase; }
+    .person a.person-name-link { color: inherit; text-decoration: none; }
+    .person a.person-handle { display: block; overflow-wrap: anywhere; margin-top: .35rem; color: var(--green); font: .56rem var(--mono); }
+    .status { display: inline-block; margin-top: .38rem; padding: .17rem .3rem; border-radius: 999px; background: #e5e9dc; color: var(--green); font: 700 .51rem var(--mono); }
+    .status.radar { background: var(--pink); color: #67152a; }
+    .pitch-grid { display: grid; gap: .7rem; }
+    .pitch-form { padding: .9rem; border: 2px solid var(--line); border-radius: 12px; background: var(--gold); color: var(--ink); }
+    .pitch-form h2, .copy-card h2 { margin: 0 0 .65rem; font: 1.65rem/.95 var(--display); text-transform: uppercase; }
+    .field { display: grid; gap: .2rem; margin-bottom: .55rem; }
+    .field label { font: 800 .61rem var(--mono); letter-spacing: .04em; }
+    .field input, .field select, .field textarea {
+      width: 100%;
+      min-height: 42px;
+      padding: .55rem;
+      border: 1px solid #6b5711;
+      border-radius: 7px;
+      background: #fff9e6;
+      color: var(--ink);
+      font-size: .83rem;
+    }
+    .field textarea { min-height: 78px; resize: vertical; }
+    .copy-card { padding: .9rem; border: 2px solid var(--line); border-radius: 12px; background: var(--deep); }
+    .copy-preview { min-height: 130px; margin: 0 0 .7rem; padding: .7rem; border: 1px dashed #596358; border-radius: 8px; color: #e4ebdf; font: .72rem/1.55 var(--mono); white-space: pre-wrap; overflow-wrap: anywhere; }
+    .pitch-actions { display: grid; gap: .45rem; }
+    .pitch-error { min-height: 1.3em; margin: .35rem 0; color: #ff9e9e; font: .65rem var(--mono); }
+    .rules-grid { display: grid; gap: .55rem; }
+    .rule-card { padding: .85rem; border: 2px solid var(--line); border-radius: 12px; }
+    .rule-card h3 { margin: 0 0 .45rem; color: var(--lime); font: 1.4rem/.95 var(--display); text-transform: uppercase; }
+    .rule-card ul { display: grid; gap: .36rem; margin: 0; padding: 0; list-style: none; }
+    .rule-card li { display: grid; grid-template-columns: 1.1rem 1fr; gap: .35rem; font-size: .72rem; line-height: 1.4; }
+    .rule-card li b { color: var(--gold); font-family: var(--mono); }
+    .legal-card { background: var(--cream); color: var(--ink); }
+    .legal-card h3 { color: var(--green); }
+    .tools-calculators { display: grid; gap: .8rem; margin-top: .8rem; }
+    .grow-frost, .vpd-card { margin-top: 0; padding: .9rem; border: 2px solid var(--line); border-radius: 12px; background: var(--cream); color: var(--ink); }
+    .grow-frost h3, .vpd-card h3 { margin: 0 0 .55rem; color: var(--green); font: 1.55rem/.95 var(--display); text-transform: uppercase; }
+    .grow-frost .field select, .grow-frost .field input, .vpd-card .field input { border-color: var(--green); background: white; }
+    .frost-details { display: grid; gap: .35rem; margin: .55rem 0 .75rem; padding: 0; list-style: none; font-size: .78rem; }
+    .frost-details strong { color: var(--green); }
+    .mold-result { margin: .3rem 0 0; padding: .65rem; border-radius: 8px; background: #e5e9dc; font-size: .78rem; }
+    .mold-result[data-risk="Watch"] { background: #fff0c2; }
+    .mold-result[data-risk="High"] { background: #f6d6e0; color: #67152a; }
+    .extension-links { display: flex; flex-wrap: wrap; gap: .75rem; margin: .6rem 0; font-size: .73rem; font-weight: 700; }
+    .extension-links a { color: var(--green); }
+    .legal-card li b { color: var(--red); }
+    .site-footer { padding: 1.1rem 0 1.5rem; border-top: 1px solid #344238; }
+    .footer-brand { display: inline-block; color: var(--lime); font-size: 1.8rem; }
+    .footer-tagline { max-width: 380px; margin: .35rem 0 .85rem; color: #c5d0c2; font-size: .78rem; }
+    .footer-links { display: grid; grid-template-columns: 1fr 1fr; gap: .8rem; }
+    .footer-links h2 { margin: 0 0 .3rem; color: var(--lime); font: 800 .65rem var(--mono); }
+    .footer-links a { display: block; width: fit-content; margin: .18rem 0; color: var(--lime); font-size: .72rem; text-decoration: none; }
+    .footer-bottom { margin-top: .85rem; padding-top: .65rem; border-top: 1px solid #344238; color: #c5d0c2; font-size: .65rem; }
+    .footer-bottom p { margin: .25rem 0; }
+    .footer-legal { color: var(--gold); font: 700 .62rem var(--mono); }
     .compliance-bar {
       position: fixed;
-      z-index: 1;
+      z-index: 10;
       right: 0;
       bottom: 0;
       left: 0;
       padding: .6rem 1rem calc(.6rem + env(safe-area-inset-bottom));
-      border-top: 2px solid #e5b817;
-      background: #09120d;
-      color: #f5efe0;
-      font: 700 .62rem/1.35 ui-monospace, SFMono-Regular, Menlo, monospace;
+      border-top: 2px solid var(--gold);
+      background: var(--deep);
+      color: var(--cream);
+      font: 700 .62rem/1.35 var(--mono);
       letter-spacing: .04em;
       text-align: center;
+    }
+    body { padding-bottom: 3.2rem; }
+    [hidden] { display: none !important; }
+    @media (min-width: 620px) {
+      .wrap { width: min(100% - 3rem, 980px); }
+      .brand { font-size: 1.65rem; }
+      .nav-row a { padding: .35rem .65rem; font-size: .67rem; }
+      .card { padding: 1.25rem; margin-bottom: 1rem; }
+      .hero { padding: 1.5rem; }
+      .issue-launch { padding: 1.25rem 1.5rem; }
+      .issue-launch .button-row { grid-template-columns: 1fr 1fr; }
+      .weather-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+      .shop-track > .product { flex-basis: calc((100% - 1.1rem) / 3); }
+      .shop-carousel.is-expanded .shop-track { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+      .magazine-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .roadmap { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+      .pitch-grid { grid-template-columns: 1fr 1fr; align-items: stretch; }
+      .rules-grid { grid-template-columns: 1fr 1fr; }
+      .tools-calculators { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+    @media (min-width: 768px) {
+      #featured .directory > .person { flex-basis: calc((100% - 1rem) / 3); }
+      #featured .featured-carousel.is-expanded .directory { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    }
+    @media (min-width: 860px) {
+      .ticker { font-size: .72rem; }
+      .nav-rows { display: flex; justify-content: space-between; }
+      main { padding-top: 1.15rem; }
+      .hero h1 { font-size: 6.3rem; }
+      .shop-carousel.is-expanded .shop-track { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      html { scroll-behavior: auto; }
+      *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; }
     }
   </style>
 </head>
 <body>
-  <main>
-    <h1>THE NORTH HERB</h1>
-    <p>Northeast cannabis culture, stories, and field notes.</p>
-    <nav aria-label="The North Herb">
-      <a href="links.html">LINKS</a>
-      <a href="rules.html">RULES &amp; LEGAL</a>
-    </nav>
+  <div class="ticker">
+    <div class="wrap ticker-inner"><span>LATEST / WICKED TRENDING</span><span>STATE: ONE VOTE — COMMENT YES OR WICKED FALSE</span></div>
+  </div>
+  <header class="site-header">
+    <div class="wrap">
+      <div class="masthead">
+        <a class="brand" href="#top">THE NORTH HERB</a>
+        <a class="handle" href="https://instagram.com/thenorthherb" target="_blank" rel="noopener noreferrer">@thenorthherb ↗</a>
+      </div>
+      <nav class="nav-rows" aria-label="Main navigation">
+        <div class="nav-row"><a href="#weather">WEATHER</a><a href="#shop">SHOP</a><a href="#magazine">MAGAZINE</a><a href="#featured">FEATURED</a><a href="rules.html">RULES &amp; LEGAL</a></div>
+        <div class="nav-row"><a href="#tools">TOOLS</a><a href="links.html">LINKS</a><a href="https://instagram.com/thenorthherbmag" target="_blank" rel="noopener noreferrer">BACKUP ↗</a><a href="https://youtube.com/@thenorthherb" target="_blank" rel="noopener noreferrer">YouTube ↗</a><button class="install-app" id="install-app" type="button">INSTALL APP</button></div>
+      </nav>
+      <p class="install-note" id="install-note" role="status" hidden>Chrome: tap ⋮ → Add to Home screen • iPhone Safari: tap Share → Add to Home Screen <button id="dismiss-install-note" type="button" aria-label="Dismiss install instructions">×</button></p>
+    </div>
+  </header>
+
+  <main id="top" class="wrap">
+    <section id="promo-banner" class="card red promo" aria-labelledby="sale-title">
+      <p class="kicker" id="promo-kicker">BOXING DAY • DEC 26–28, 2026</p>
+      <h2 id="sale-title">15% Off Everything</h2>
+      <p id="promo-copy">Hoodies $40.80 • Tees from $27.20 • Hats $25.50 • Stickers from $5.10 — including the new graffiti sticker pack. Ends Dec 28.</p>
+      <a class="button button-full" id="promo-link" href="#shop">Shop the sale ↓</a>
+    </section>
+
+    <section class="card cream hero" aria-labelledby="hero-title">
+      <div class="hero-date"><p class="kicker">VOL. 1 • EST. 2026</p><time class="kicker" datetime="2026-12-27">SUNDAY, DECEMBER 27, 2026</time><span class="badge">Northeast cannabis magazine — daily</span></div>
+      <p class="kicker" style="margin-top:.65rem">MAINE → MASS</p>
+      <h1 id="hero-title">The North<br>Herb</h1>
+      <p class="hero-copy">Grow guides, genetics, honest reviews, and the people building Northeast cannabis culture — reported from the cold end of the map.</p>
+      <div class="button-row">
+        <a class="button" href="#shop">Shop the merch</a>
+        <a class="button button-red" href="#magazine">Get Issue #1 — $5</a>
+      </div>
+      <p class="legal-note">Educational only • NFS • 21+ • We do not sell cannabis.</p>
+      <p class="jump-title">ON THE FRONT PAGE</p>
+      <nav class="jump-links" aria-label="Front page sections">
+        <a href="#weather">NEW ENGLAND WEATHER</a><a href="#vote">THE LAST STATE: ONE VOTE</a><a href="#issue-two">ISSUE #2 — JAN 15, 2027</a><a href="#featured">FEATURED PEOPLE &amp; BRANDS</a>
+      </nav>
+      <div class="dispatches">
+        <h2>LATEST DISPATCHES</h2>
+        <ul class="dispatch-list" id="dispatch-list"><li>Loading the latest stories…</li></ul>
+      </div>
+    </section>
+
+    <section class="card issue-launch" aria-labelledby="issue-launch-title">
+      <p class="kicker">NEXT DISPATCH • JANUARY 15, 2027</p>
+      <h2 id="issue-launch-title">Issue #2 drops Jan 15, 2027</h2>
+      <p>The next Northeast dispatch is in the works. Read Issue #1 or get your story in front of our readers.</p>
+      <div class="button-row">
+        <a class="button button-lime" href="https://thenorthherb.gumroad.com" target="_blank" rel="noopener noreferrer">Read Issue #1</a>
+        <a class="button button-secondary" href="#pitch-form">Partner / Feature in Issue #2</a>
+      </div>
+    </section>
+
+    <section id="weather" class="card forest weather" aria-labelledby="weather-title">
+      <div class="section-head"><div><p class="kicker">OUTSIDE IN THE NORTH</p><h2 class="section-title" id="weather-title">Weather report</h2></div><button class="refresh" id="weather-refresh" type="button">Refresh</button></div>
+      <div class="weather-grid" id="weather-grid" aria-live="polite"></div>
+      <p class="snapshot" id="weather-status">Snapshot: Dec 27, 2026 • 8:00 PM ET. Refresh for live readings.</p>
+    </section>
+
+    <section id="vote" class="card cream" aria-labelledby="vote-title">
+      <p class="kicker">NEW HAMPSHIRE • THE CLOCK IS TICKING</p>
+      <h2 class="section-title" id="vote-title">The last state:<br>one vote</h2>
+      <p class="poll-copy">New Hampshire is one vote away from a veto-proof cannabis legalization majority. The numbers are real. The next move is yours.</p>
+      <div class="stat-grid">
+        <div class="stat"><strong>8</strong><span>Cosponsors<br>LSR 2027-1230</span></div>
+        <div class="stat"><strong>15/24</strong><span>Senate seats in hand</span></div>
+        <div class="stat"><strong>16</strong><span>Votes beats a veto</span></div>
+        <div class="stat"><strong>Jan 6</strong><span>Session starts Jan 6, 2027</span></div>
+      </div>
+      <p class="prompt">Comment <span style="color:var(--red)">YES</span> or <span style="color:var(--red)">WICKED FALSE</span> — what should happen next?</p>
+      <a class="button button-red button-full" href="https://instagram.com/thenorthherb" target="_blank" rel="noopener noreferrer">Vote on Instagram ↗</a>
+    </section>
+
+    <section id="shop" class="card forest" aria-labelledby="shop-title">
+      <p class="kicker">WEAR YOUR NORTH</p><h2 class="section-title" id="shop-title">Rep the North</h2>
+      <div class="sale-note" id="boxing-day-callout"><strong>Boxing Day • Dec 26–28, 2026</strong><span>15% off everything • Ends Dec 28 • Sale prices shown</span></div>
+      <div class="shop-controls">
+        <div class="filter-pills" id="shop-filters" role="group" aria-label="Filter shop products">
+          <button class="filter-pill shop-filter" type="button" data-shop-filter="All" aria-pressed="true">All <span class="filter-count">0</span></button>
+          <button class="filter-pill shop-filter" type="button" data-shop-filter="Hoodies &amp; Tees" aria-pressed="false">Hoodies &amp; Tees <span class="filter-count">0</span></button>
+          <button class="filter-pill shop-filter" type="button" data-shop-filter="Hats &amp; Beanies" aria-pressed="false">Hats &amp; Beanies <span class="filter-count">0</span></button>
+          <button class="filter-pill shop-filter" type="button" data-shop-filter="Stickers" aria-pressed="false">Stickers <span class="filter-count">0</span></button>
+        </div>
+        <input class="shop-search" id="shop-search" type="search" aria-label="Search products by title" placeholder="Search products…">
+      </div>
+      <p class="muted" style="margin:.2rem 0 .55rem;font-size:.75rem">Tees, hoodies, hats, and all 12 graffiti sticker designs • 4&quot; die-cut stickers • $6 → $5.10 each</p>
+      <div class="shop-carousel" id="shop-carousel" role="region" aria-roledescription="carousel" aria-label="Shop products">
+        <div class="shop-carousel-viewport" id="shop-carousel-viewport">
+          <div class="shop-track" id="product-grid"></div>
+        </div>
+        <div class="shop-carousel-controls" role="group" aria-label="Shop carousel controls">
+          <button class="filter-pill" id="shop-prev" type="button" aria-label="Previous products" aria-controls="product-grid">←</button>
+          <span class="shop-carousel-counter" id="shop-counter" aria-live="polite"></span>
+          <button class="filter-pill" id="shop-next" type="button" aria-label="Next products" aria-controls="product-grid">→</button>
+          <button class="button shop-carousel-toggle" id="shop-view-all" type="button" aria-expanded="false" aria-controls="product-grid">View All (26)</button>
+        </div>
+      </div>
+    </section>
+
+    <section id="past-issues" class="card forest" aria-labelledby="magazine-title">
+      <p id="magazine" class="kicker">BACK CATALOG</p><h2 class="section-title" id="magazine-title">The magazine</h2>
+      <div class="magazine-grid">
+        <article class="issue-card" id="featured-issue" hidden></article>
+        <article class="issue-card countdown" id="issue-two" hidden>
+          <p class="kicker" id="countdown-kicker"></p>
+          <h3 id="countdown-title"></h3>
+          <p>Next dispatch lands in:</p>
+          <div class="countdown-grid" id="countdown" aria-label="Countdown to next issue">
+            <div class="count-unit"><strong id="days">—</strong><span>DAYS</span></div>
+            <div class="count-unit"><strong id="hours">—</strong><span>HOURS</span></div>
+            <div class="count-unit"><strong id="mins">—</strong><span>MINS</span></div>
+            <div class="count-unit"><strong id="secs">—</strong><span>SECS</span></div>
+          </div>
+          <p class="muted" id="countdown-message">The next issue is on the way.</p>
+        </article>
+      </div>
+      <article class="past-issues-panel cream" aria-labelledby="past-issues-heading">
+        <h3 id="past-issues-heading">Past Issues</h3>
+        <ul class="past-issues-list" id="past-issues-list"></ul>
+        <section class="drop-alert" aria-labelledby="drop-alert-heading">
+          <h4 id="drop-alert-heading">Get notified when the next issue drops</h4>
+          <p>One email when a new edition goes live. Past issues stay available anytime for $5 each.</p>
+          <form id="drop-alert-form" class="drop-alert-form" action="#magazine" method="post" novalidate>
+            <label for="drop-alert-email">Email address</label>
+            <input
+              id="drop-alert-email"
+              name="email"
+              type="email"
+              required
+              autocomplete="email"
+              placeholder="you@example.com"
+              aria-describedby="drop-alert-status"
+            />
+            <button type="submit" class="button">Notify Me</button>
+          </form>
+          <p id="drop-alert-status" class="drop-alert-status" role="status" aria-live="polite"></p>
+        </section>
+      </article>
+      <div class="roadmap">
+        <div class="roadmap-card"><strong>The Almanac</strong><span>Regional growing reference</span></div>
+      </div>
+    </section>
+
+    <section id="featured" class="card forest" aria-labelledby="featured-title">
+      <p class="kicker">THE PEOPLE MAKING IT HAPPEN</p><h2 class="section-title" id="featured-title">Featured people<br>&amp; brands</h2>
+      <article id="spotlight-card" class="card cream spotlight" style="margin:0 0 .7rem;padding:.8rem"></article>
+      <div class="filter-pills" role="group" aria-label="Filter featured directory">
+        <button class="filter-pill" type="button" data-filter="Everyone" aria-pressed="true">Everyone</button>
+        <button class="filter-pill" type="button" data-filter="Growers" aria-pressed="false">Growers</button>
+        <button class="filter-pill" type="button" data-filter="Artists & makers" aria-pressed="false">Artists &amp; makers</button>
+        <button class="filter-pill" type="button" data-filter="Shops & food" aria-pressed="false">Shops &amp; food</button>
+        <button class="filter-pill" type="button" data-filter="Brands & community" aria-pressed="false">Brands &amp; community</button>
+      </div>
+      <div class="featured-carousel" id="featured-carousel" role="region" aria-roledescription="carousel" aria-label="Featured people and brands">
+        <div class="featured-carousel-viewport" id="featured-carousel-viewport">
+          <div class="directory" id="directory"></div>
+        </div>
+        <div class="featured-carousel-controls" role="group" aria-label="Featured directory controls">
+          <button class="filter-pill" id="featured-prev" type="button" aria-controls="directory">← Prev</button>
+          <span class="featured-carousel-counter" id="featured-counter" aria-live="polite"></span>
+          <button class="filter-pill" id="featured-next" type="button" aria-controls="directory">Next →</button>
+          <button class="filter-pill featured-carousel-toggle" id="featured-view-all" type="button" aria-expanded="false" aria-controls="directory">View All</button>
+        </div>
+      </div>
+    </section>
+
+    <section class="pitch-grid" aria-label="Pitch a feature">
+      <form class="pitch-form" id="pitch-form">
+        <p class="kicker">PUT YOUR STORY ON THE MAP</p><h2>Your name here</h2>
+        <div class="field"><label for="pitch-name">YOUR NAME / BRAND</label><input id="pitch-name" name="name" autocomplete="name" placeholder="Name or brand"></div>
+        <div class="field"><label for="pitch-handle">INSTAGRAM HANDLE</label><input id="pitch-handle" name="handle" placeholder="@yourhandle"></div>
+        <div class="field"><label for="pitch-type">I AM A...</label><select id="pitch-type" name="type"><option value="">Choose your lane</option><option>Grower</option><option>Artist or maker</option><option>Shop or food business</option><option>Brand or community builder</option><option>Other</option></select></div>
+        <div class="field"><label for="pitch-town">TOWN &amp; STATE</label><input id="pitch-town" name="town" autocomplete="address-level2" placeholder="Town, State"></div>
+        <div class="field"><label for="pitch-idea">WHAT SHOULD WE FEATURE?</label><textarea id="pitch-idea" name="idea" placeholder="Tell us what makes your story worth sharing"></textarea></div>
+      </form>
+      <div class="copy-card">
+        <p class="kicker">SEND US A NOTE</p><h2>Copy, paste, DM</h2>
+        <p class="copy-preview" id="pitch-preview" aria-live="polite">Hey North Herb! I’d love to be considered for a feature.</p>
+        <p class="pitch-error" id="pitch-error" role="status" aria-live="polite"></p>
+        <div class="pitch-actions"><button class="button button-lime" type="button" id="copy-pitch">Copy my pitch</button><a class="button button-red" id="dm-pitch" href="https://instagram.com/thenorthherb" target="_blank" rel="noopener noreferrer">Open Instagram DM ↗</a></div>
+        <p style="margin:.55rem 0 0;font-size:.62rem"><a href="rules.html" style="color:var(--lime)">Before you pitch: house rules &amp; legal ↓</a></p>
+      </div>
+    </section>
+
+    <section id="tools" class="card forest" aria-labelledby="tools-title">
+      <p class="kicker">FIELD NOTES &amp; USEFUL THINGS</p><h2 class="section-title" id="tools-title">North Herb tools</h2>
+      <div class="filter-pills" aria-label="North Herb tools">
+        <a class="filter-pill" href="#tools">Atlas</a><a class="filter-pill" href="#tools">Jobs</a><a class="filter-pill" href="#tools">Club</a><a class="filter-pill" href="#tools">Reader</a><a class="filter-pill" href="#tools">Almanac</a><a class="filter-pill" href="#tools">Beginner Guide</a><a class="filter-pill" href="#tools">Calculators</a><a class="filter-pill" href="links.html">Links</a>
+      </div>
+      <a class="button button-full" href="#tools">Open the Tools hub →</a>
+      <div class="tools-calculators">
+      <article class="grow-frost" aria-labelledby="grow-frost-title">
+        <p class="kicker">REGIONAL GROWING REFERENCE</p>
+        <h3 id="grow-frost-title">Northeast Grow &amp; Frost Helper</h3>
+        <div class="field">
+          <label for="frost-region">YOUR REGION</label>
+          <select id="frost-region">
+            <option value="coastal">Coastal ME / Seacoast NH</option>
+            <option value="inland">Inland / Southern ME &amp; NH</option>
+            <option value="northern">Northern ME / White Mountains</option>
+            <option value="eastern-central-ma">Eastern &amp; Central MA</option>
+            <option value="western-ma">Western MA</option>
+          </select>
+        </div>
+        <ul class="frost-details" aria-live="polite">
+          <li><strong>Typical spring last-frost window:</strong> <span id="last-frost"></span></li>
+          <li><strong>Typical fall first-frost window:</strong> <span id="first-frost"></span></li>
+          <li><strong>Typical outdoor transplant window:</strong> <span id="transplant-window"></span></li>
+        </ul>
+        <p class="kicker">DEW POINT &amp; LATE-FLOWER MOLD WATCH</p>
+        <div class="field"><label for="mold-temp">TEMPERATURE (°F)</label><input id="mold-temp" type="number" inputmode="decimal" min="-40" max="140" step="0.1" value="70"></div>
+        <div class="field"><label for="mold-rh">RELATIVE HUMIDITY (%)</label><input id="mold-rh" type="number" inputmode="decimal" min="1" max="100" step="1" value="60"></div>
+        <p class="mold-result" id="mold-result" aria-live="polite"></p>
+        <p class="muted" style="margin:.45rem 0 0;font-size:.67rem">Regional averages are approximate, not a forecast. Protect plants from frost; local microclimates vary.</p>
+        <div class="extension-links">
+          <a href="https://extension.umaine.edu/" target="_blank" rel="noopener noreferrer">University of Maine Cooperative Extension ↗</a>
+          <a href="https://extension.unh.edu/" target="_blank" rel="noopener noreferrer">UNH Extension ↗</a>
+        </div>
+        <p class="legal-note">Educational only • NFS • 21+</p>
+      </article>
+      <article class="vpd-card" aria-labelledby="vpd-title">
+        <p class="kicker">PLANT ENVIRONMENT CALCULATOR</p>
+        <h3 id="vpd-title">VPD Calculator</h3>
+        <div class="field"><label for="vpd-temp">AIR TEMPERATURE (°F)</label><input id="vpd-temp" type="number" inputmode="decimal" min="-40" max="140" step="0.1" value="75"></div>
+        <div class="field"><label for="vpd-rh">RELATIVE HUMIDITY (%)</label><input id="vpd-rh" type="number" inputmode="decimal" min="1" max="100" step="1" value="60"></div>
+        <div class="field"><label for="vpd-leaf-offset">LEAF-TEMP OFFSET (°F)</label><input id="vpd-leaf-offset" type="number" inputmode="decimal" min="-30" max="30" step="0.1" value="-2"></div>
+        <p class="mold-result" id="vpd-result" aria-live="polite"></p>
+        <p class="muted" id="vpd-guidance" style="margin:.45rem 0 0;font-size:.7rem" aria-live="polite"></p>
+        <p class="legal-note">Educational only • NFS • 21+</p>
+        <div class="extension-links"><a href="https://extension.umaine.edu/" target="_blank" rel="noopener noreferrer">University of Maine Cooperative Extension ↗</a></div>
+      </article>
+      </div>
+    </section>
+
   </main>
-  <aside class="compliance-bar" aria-label="Compliance notice">
-    21+ ONLY • EDUCATIONAL &amp; NORTHEAST CULTURE • NFS (NO CANNABIS SOLD)
-  </aside>
+
+  <footer class="site-footer wrap">
+    <a class="footer-brand" href="#top">THE NORTH HERB</a>
+    <p class="footer-tagline">Reporting from the cold end of the map. Grow guides, genetics, honest reviews, and the people building Northeast cannabis culture.</p>
+    <div class="footer-links">
+      <div><h2>EXPLORE</h2><a href="#weather">Weather</a><a href="#shop">Shop</a><a href="#magazine">Magazine</a><a href="#featured">Featured</a><a href="#tools">Tools</a><a href="rules.html">Rules &amp; Legal</a></div>
+      <div><h2>CONTACT</h2><a href="https://instagram.com/thenorthherb" target="_blank" rel="noopener noreferrer">@thenorthherb ↗</a><a href="https://instagram.com/thenorthherbmag" target="_blank" rel="noopener noreferrer">Backup ↗</a><a href="#featured">Pitch a feature</a></div>
+    </div>
+    <div class="footer-bottom">
+      <p>© 2026 The North Herb. All rights reserved.</p>
+      <p class="footer-legal">EDUCATIONAL ONLY • NFS • 21+</p>
+      <p>Nothing here is medical or legal advice. Know and follow your local laws.</p>
+    </div>
+  </footer>
+  <aside class="compliance-bar" aria-label="Compliance notice">21+ ONLY • EDUCATIONAL &amp; NORTHEAST CULTURE • NFS (NO CANNABIS SOLD)</aside>
+
+  <script>
+    (() => {
+      "use strict";
+      const issues = [
+        {
+          number: 1,
+          title: "Premiere Issue",
+          subtitle: "14 pages • Northeast cannabis culture, stories, and field notes.",
+          price: 5,
+          releaseDate: "2026-01-01T00:00:00-05:00",
+          gumroadUrl: "https://thenorthherb.gumroad.com"
+        },
+        {
+          number: 2,
+          title: "Street Art Edition",
+          subtitle: "",
+          price: "",
+          releaseDate: "2027-01-15T00:00:00-05:00",
+          gumroadUrl: ""
+        }
+      ];
+      // Replace with the Buttondown, Mailchimp, or Formspree signup URL when configured.
+      const SIGNUP_ENDPOINT = "";
+      const DROP_ALERT_STORAGE_KEY = "magazine_drop_alerts";
+      const boxingDayEnds = new Date("2026-12-28T23:59:59-05:00").getTime();
+      const promoBanner = document.querySelector("#promo-banner");
+      const boxingDayCallout = document.querySelector("#boxing-day-callout");
+      function updatePromoBanner() {
+        if (Date.now() <= boxingDayEnds || promoBanner.dataset.expired === "true") return;
+        const kicker = document.createElement("p");
+        kicker.className = "kicker";
+        kicker.textContent = "THE NEXT DISPATCH";
+        const title = document.createElement("h2");
+        title.id = "sale-title";
+        title.textContent = "Issue #2 Drops Jan 15, 2027";
+        const copy = document.createElement("p");
+        copy.textContent = "The next North Herb issue lands January 15, 2027.";
+        const actions = document.createElement("div");
+        actions.className = "promo-actions";
+        const magazineLink = document.createElement("a");
+        magazineLink.className = "button";
+        magazineLink.href = "#magazine";
+        magazineLink.textContent = "Explore Issue #2 ↓";
+        const shopLink = document.createElement("a");
+        shopLink.className = "promo-secondary";
+        shopLink.href = "#shop";
+        shopLink.textContent = "Shop merch";
+        actions.append(magazineLink, shopLink);
+        promoBanner.replaceChildren(kicker, title, copy, actions);
+        boxingDayCallout.hidden = true;
+        promoBanner.dataset.expired = "true";
+      }
+      updatePromoBanner();
+      window.setInterval(updatePromoBanner, 10000);
+
+      const PRINTIFY_SHOP_URL = "https://the-north-herb.printify.me";
+      const products = [
+        { id: "new-england-grown-hoodie", name: "New England Grown Hoodie", catalogSlug: "the-north-herb-new-england-grown-hoodie", was: "$48", now: "$40.80", icon: "NH", category: "Hoodies & Tees" },
+        { id: "northeast-cannabis-culture-tee", name: "Northeast Cannabis Culture Tee", catalogSlug: "the-north-herb-tee-northeast-cannabis-culture", was: "$32", now: "$27.20", icon: "NE", category: "Hoodies & Tees" },
+        { id: "wicked-false-tee", name: "Wicked False Tee", was: "$34", now: "$28.90", icon: "WF", category: "Hoodies & Tees" },
+        { id: "the-last-state-tee", name: "The Last State Tee", was: "$34", now: "$28.90", icon: "NH", category: "Hoodies & Tees" },
+        { id: "the-north-herb-trucker-hat", name: "The North Herb Trucker Hat", was: "$30", now: "$25.50", icon: "NH", category: "Hats & Beanies" },
+        { id: "grow-loud-beanie", name: "Grow Loud Beanie", was: "$30", now: "$25.50", icon: "GL", category: "Hats & Beanies" },
+        { id: "cannabis-magazine-sticker", name: "Cannabis Magazine Sticker", catalogSlug: "the-north-herb-cannabis-magazine-die-cut-sticker", was: "from $6", now: "from $5.10", icon: "✳", category: "Stickers" },
+        { id: "grow-loud-sticker", name: "Grow Loud Sticker", catalogSlug: "grow-loud-die-cut-sticker-the-north-herb", was: "from $6", now: "from $5.10", icon: "GL", category: "Stickers" },
+        { id: "nh-legalize-it-tee", name: "NH Legalize It Tee", catalogSlug: "nh-legalize-it-tee-the-last-state", was: "$34", now: "$28.90", icon: "603", category: "Hoodies & Tees" },
+        { id: "nh-legalize-it-hoodie", name: "NH Legalize It Hoodie", catalogSlug: "nh-legalize-it-hoodie-the-last-state", was: "$48", now: "$40.80", icon: "603", category: "Hoodies & Tees" },
+        { id: "nh-legalize-it-sticker", name: "NH Legalize It Sticker", catalogSlug: "nh-legalize-it-die-cut-sticker-the-north-herb", was: "$6", now: "$5.10", icon: "603", category: "Stickers" },
+        { id: "nh-legalize-it-qr-sticker", name: "NH Legalize It QR Sticker", catalogSlug: "nh-legalize-it-qr-die-cut-sticker-the-north-herb", was: "$6", now: "$5.10", icon: "QR", category: "Stickers" },
+        { id: "the-last-state-sticker", name: "The Last State Sticker", catalogSlug: "the-last-state-die-cut-sticker-the-north-herb", was: "$6", now: "$5.10", icon: "NH", category: "Stickers" },
+        { id: "wicked-false-sticker", name: "Wicked False Sticker", catalogSlug: "wicked-false-die-cut-sticker-the-north-herb", was: "$6", now: "$5.10", icon: "WF", category: "Stickers" }
+      ];
+      const stickers = [
+        { id: "north-herb", name: "North Herb", catalogSlug: "north-herb-graffiti-die-cut-sticker-the-north-herb", icon: "NH", category: "Stickers" },
+        { id: "live-free-legalize", name: "Live Free Legalize", catalogSlug: "live-free-legalize-graffiti-die-cut-sticker-the-north-herb", icon: "LF", category: "Stickers" },
+        { id: "603", name: "603", catalogSlug: "603-graffiti-die-cut-sticker-the-north-herb", icon: "603", category: "Stickers" },
+        { id: "maine-to-mass", name: "Maine to Mass", catalogSlug: "maine-to-mass-graffiti-die-cut-sticker-the-north-herb", icon: "ME", category: "Stickers" },
+        { id: "wicked-false", name: "Wicked False", catalogSlug: "wicked-false-graffiti-die-cut-sticker-the-north-herb", icon: "WF", category: "Stickers" },
+        { id: "granite-roots", name: "Granite Roots", catalogSlug: "granite-roots-graffiti-die-cut-sticker-the-north-herb", icon: "GR", category: "Stickers" },
+        { id: "pine-state", name: "Pine State", catalogSlug: "pine-state-graffiti-die-cut-sticker-the-north-herb", icon: "PS", category: "Stickers" },
+        { id: "the-last-state", name: "The Last State", catalogSlug: "the-last-state-graffiti-die-cut-sticker-the-north-herb", icon: "NH", category: "Stickers" },
+        { id: "tent-check", name: "Tent Check", catalogSlug: "tent-check-graffiti-die-cut-sticker-the-north-herb", icon: "TC", category: "Stickers" },
+        { id: "munchies", name: "Munchies", catalogSlug: "munchies-graffiti-die-cut-sticker-the-north-herb", icon: "M", category: "Stickers" },
+        { id: "algo-prime", name: "Algo Prime", catalogSlug: "algo-prime-graffiti-die-cut-sticker-the-north-herb", icon: "AP", category: "Stickers" },
+        { id: "est-2026", name: "Est. 2026", catalogSlug: "est-2026-graffiti-die-cut-sticker-the-north-herb", icon: "2026", category: "Stickers" }
+      ];
+
+      function renderProducts(container, items) {
+        container.replaceChildren(...items.map((item) => {
+          const article = document.createElement("article");
+          article.className = "product";
+          article.id = item.id;
+          article.dataset.category = item.category;
+          const badge = document.createElement("span");
+          badge.className = "discount";
+          badge.textContent = "-15%";
+          const image = document.createElement("div");
+          image.className = "product-image";
+          const placeholder = document.createElement("span");
+          placeholder.className = "product-placeholder";
+          placeholder.setAttribute("aria-hidden", "true");
+          placeholder.textContent = item.icon;
+          image.append(placeholder);
+          if (item.imageUrl) {
+            const productImage = document.createElement("img");
+            productImage.alt = item.name;
+            productImage.loading = "lazy";
+            productImage.decoding = "async";
+            productImage.onerror = () => productImage.remove();
+            productImage.src = item.imageUrl;
+            image.append(productImage);
+          }
+          const title = document.createElement("h3");
+          title.textContent = item.name;
+          const price = document.createElement("p");
+          price.className = "price";
+          if (item.price != null) {
+            price.textContent = `$${item.price.toFixed(2)}`;
+          } else {
+            price.innerHTML = `<del>${item.was ?? "$6"}</del> → <strong>${item.now ?? "$5.10"}</strong>`;
+          }
+          const link = document.createElement("a");
+          link.className = "product-buy";
+          link.href = item.productUrl || PRINTIFY_SHOP_URL;
+          link.target = "_blank";
+          link.rel = "noopener noreferrer";
+          link.textContent = "Buy it ↗";
+          const actions = document.createElement("div");
+          actions.className = "product-actions";
+          const share = document.createElement("button");
+          share.className = "share-button";
+          share.type = "button";
+          share.textContent = "Share";
+          share.addEventListener("click", () => {
+            const productUrl = new URL(location.pathname, location.origin);
+            productUrl.hash = "shop";
+            shareContent(share, title.textContent, productUrl.href);
+          });
+          actions.append(link, share);
+          article.append(badge, image, title, price, actions);
+          return article;
+        }));
+      }
+      async function shareContent(button, title, url) {
+        if (typeof navigator.share === "function") {
+          try {
+            await navigator.share({ title, url });
+            button.textContent = "Shared!";
+            window.setTimeout(() => { button.textContent = "Share"; }, 1600);
+          } catch (error) {
+            if (error.name !== "AbortError") button.textContent = "Share failed";
+          }
+          return;
+        }
+        if (navigator.clipboard?.writeText) {
+          try {
+            await navigator.clipboard.writeText(`${title} ${url}`);
+            button.textContent = "Copied!";
+            window.setTimeout(() => { button.textContent = "Share"; }, 1600);
+          } catch {
+            button.textContent = "Copy failed";
+          }
+          return;
+        }
+        button.textContent = "Share unavailable";
+      }
+      let activeShopFilter = "All";
+      const shopFilters = document.querySelector("#shop-filters");
+      const shopSearch = document.querySelector("#shop-search");
+      const shopCarousel = document.querySelector("#shop-carousel");
+      const shopTrack = document.querySelector("#product-grid");
+      const shopCounter = document.querySelector("#shop-counter");
+      const shopPrev = document.querySelector("#shop-prev");
+      const shopNext = document.querySelector("#shop-next");
+      const shopViewAll = document.querySelector("#shop-view-all");
+      let shopIndex = 0;
+      function shopCardsPerPage() {
+        return window.matchMedia("(min-width: 640px)").matches ? 3 : 1;
+      }
+      function updateShopCarousel() {
+        const visibleCards = [...shopTrack.querySelectorAll(".product:not([hidden])")];
+        const count = visibleCards.length;
+        const perPage = shopCardsPerPage();
+        const expanded = shopCarousel.classList.contains("is-expanded");
+        shopIndex = count ? Math.min(Math.floor(shopIndex / perPage) * perPage, Math.floor((count - 1) / perPage) * perPage) : 0;
+        const first = count ? (expanded ? 1 : shopIndex + 1) : 0;
+        const last = expanded ? count : Math.min(shopIndex + perPage, count);
+        shopCounter.textContent = `${first}–${last} / ${count}`;
+        shopPrev.disabled = shopNext.disabled = count <= perPage || expanded;
+        shopViewAll.textContent = expanded ? "Show Carousel" : `View All (${products.length + stickers.length})`;
+        shopViewAll.setAttribute("aria-expanded", String(expanded));
+        const card = visibleCards[0];
+        const gap = Number.parseFloat(getComputedStyle(shopTrack).columnGap) || 0;
+        shopTrack.style.transform = `translateX(-${card ? shopIndex * (card.getBoundingClientRect().width + gap) : 0}px)`;
+      }
+      function updateShopProducts() {
+        const cards = [...document.querySelectorAll("#shop .product")];
+        for (const filter of shopFilters.querySelectorAll("[data-shop-filter]")) {
+          const count = filter.querySelector(".filter-count");
+          count.textContent = String(cards.filter((card) => filter.dataset.shopFilter === "All" || card.dataset.category === filter.dataset.shopFilter).length);
+          filter.setAttribute("aria-pressed", String(filter.dataset.shopFilter === activeShopFilter));
+        }
+        const search = shopSearch.value.trim().toLocaleLowerCase();
+        for (const card of cards) {
+          const matchesCategory = activeShopFilter === "All" || card.dataset.category === activeShopFilter;
+          const matchesSearch = card.querySelector("h3").textContent.toLocaleLowerCase().includes(search);
+          card.hidden = !matchesCategory || !matchesSearch;
+        }
+        shopIndex = 0;
+        updateShopCarousel();
+      }
+      shopFilters.addEventListener("click", (event) => {
+        const filter = event.target.closest("[data-shop-filter]");
+        if (!filter) return;
+        activeShopFilter = filter.dataset.shopFilter;
+        updateShopProducts();
+      });
+      shopSearch.addEventListener("input", updateShopProducts);
+      shopPrev.addEventListener("click", () => {
+        const count = shopTrack.querySelectorAll(".product:not([hidden])").length;
+        const pageCount = Math.ceil(count / shopCardsPerPage());
+        shopIndex = ((Math.floor(shopIndex / shopCardsPerPage()) - 1 + pageCount) % pageCount) * shopCardsPerPage();
+        updateShopCarousel();
+      });
+      shopNext.addEventListener("click", () => {
+        const count = shopTrack.querySelectorAll(".product:not([hidden])").length;
+        const pageCount = Math.ceil(count / shopCardsPerPage());
+        shopIndex = ((Math.floor(shopIndex / shopCardsPerPage()) + 1) % pageCount) * shopCardsPerPage();
+        updateShopCarousel();
+      });
+      shopViewAll.addEventListener("click", () => {
+        shopCarousel.classList.toggle("is-expanded");
+        shopIndex = 0;
+        updateShopCarousel();
+      });
+      let shopPaused = false;
+      shopCarousel.addEventListener("pointerenter", () => { shopPaused = true; });
+      shopCarousel.addEventListener("pointerleave", () => { shopPaused = false; });
+      shopCarousel.addEventListener("focusin", () => { shopPaused = true; });
+      shopCarousel.addEventListener("focusout", (event) => {
+        if (!shopCarousel.contains(event.relatedTarget)) shopPaused = false;
+      });
+      shopCarousel.addEventListener("touchstart", () => { shopPaused = true; }, { passive: true });
+      shopCarousel.addEventListener("touchend", () => { shopPaused = false; }, { passive: true });
+      shopCarousel.addEventListener("touchcancel", () => { shopPaused = false; }, { passive: true });
+      window.addEventListener("resize", updateShopCarousel);
+      window.setInterval(() => {
+        if (shopPaused || document.hidden || shopCarousel.classList.contains("is-expanded") || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+        const count = shopTrack.querySelectorAll(".product:not([hidden])").length;
+        const pageCount = Math.ceil(count / shopCardsPerPage());
+        if (pageCount < 2) return;
+        shopIndex = ((Math.floor(shopIndex / shopCardsPerPage()) + 1) % pageCount) * shopCardsPerPage();
+        updateShopCarousel();
+      }, 5000);
+      renderProducts(document.querySelector("#product-grid"), [...products, ...stickers]);
+      updateShopProducts();
+
+      function normalizeSlug(value) {
+        return value.toLowerCase().trim().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+      }
+
+      fetch("./shop-catalog.json")
+        .then((response) => {
+          if (!response.ok) throw new Error(`Catalog request failed: ${response.status}`);
+          return response.json();
+        })
+        .then((catalog) => {
+          if (!Array.isArray(catalog) || catalog.length === 0) return;
+          const catalogBySlug = new Map();
+          for (const product of catalog) {
+            if (!product || typeof product.title !== "string") continue;
+            catalogBySlug.set(normalizeSlug(product.slug || product.title), product);
+            catalogBySlug.set(normalizeSlug(product.title), product);
+          }
+
+          for (const item of [...products, ...stickers]) {
+            const match = catalogBySlug.get(normalizeSlug(item.catalogSlug || "")) || catalogBySlug.get(normalizeSlug(item.name)) || catalogBySlug.get(normalizeSlug(item.id));
+            if (!match) continue;
+            item.name = match.title;
+            item.imageUrl = match.imageUrl || undefined;
+            item.price = Number.isFinite(match.price) ? match.price : undefined;
+            item.productUrl = match.storeUrl || PRINTIFY_SHOP_URL;
+          }
+          renderProducts(document.querySelector("#product-grid"), [...products, ...stickers]);
+          updateShopProducts();
+        })
+        .catch((error) => {
+          console.warn("Using fallback shop cards because the catalog could not be loaded.", error);
+        });
+
+      const frostRegions = {
+        coastal: { last: "May 1–15", first: "October 1–15", transplant: "May 20–June 1" },
+        inland: { last: "May 10–25", first: "September 25–October 10", transplant: "May 25–June 5" },
+        northern: { last: "May 25–June 10", first: "September 10–25", transplant: "June 5–15" },
+        "eastern-central-ma": { last: "May 1–15", first: "October 1–15", transplant: "May 15–25" },
+        "western-ma": { last: "May 10–25", first: "September 20–October 5", transplant: "May 25–June 5" }
+      };
+      const regionSelector = document.querySelector("#frost-region");
+      function updateFrostWindows() {
+        const region = frostRegions[regionSelector.value];
+        document.querySelector("#last-frost").textContent = region.last;
+        document.querySelector("#first-frost").textContent = region.first;
+        document.querySelector("#transplant-window").textContent = region.transplant;
+      }
+      function updateMoldWatch() {
+        const temp = Number(document.querySelector("#mold-temp").value);
+        const humidity = Number(document.querySelector("#mold-rh").value);
+        const result = document.querySelector("#mold-result");
+        if (!Number.isFinite(temp) || temp < -40 || temp > 140 || !Number.isFinite(humidity) || humidity < 1 || humidity > 100) {
+          result.dataset.risk = "";
+          result.textContent = "Enter a temperature from -40 to 140°F and relative humidity from 1 to 100%.";
+          return;
+        }
+        const celsius = (temp - 32) * 5 / 9;
+        const gamma = Math.log(humidity / 100) + (17.625 * celsius) / (243.04 + celsius);
+        const dewPoint = (243.04 * gamma) / (17.625 - gamma) * 9 / 5 + 32;
+        const dewPointSpread = temp - dewPoint;
+        const risk = humidity >= 80 || dewPointSpread <= 5 ? "High" : humidity >= 65 || dewPointSpread <= 10 ? "Watch" : "Low";
+        result.dataset.risk = risk;
+        result.textContent = `Dew point: ${dewPoint.toFixed(1)}°F • Late-flower airflow risk: ${risk}`;
+      }
+      const vpdInputs = {
+        temperature: document.querySelector("#vpd-temp"),
+        humidity: document.querySelector("#vpd-rh"),
+        leafOffset: document.querySelector("#vpd-leaf-offset")
+      };
+      const vpdResult = document.querySelector("#vpd-result");
+      const vpdGuidance = document.querySelector("#vpd-guidance");
+      function updateVpd() {
+        const temperature = Number(vpdInputs.temperature.value);
+        const humidity = Number(vpdInputs.humidity.value);
+        const leafOffsetValue = vpdInputs.leafOffset.value.trim();
+        const leafOffset = leafOffsetValue === "" ? 0 : Number(leafOffsetValue);
+        if (
+          !Number.isFinite(temperature) || temperature < -40 || temperature > 140
+          || !Number.isFinite(humidity) || humidity < 1 || humidity > 100
+          || !Number.isFinite(leafOffset) || leafOffset < -30 || leafOffset > 30
+        ) {
+          vpdResult.textContent = "Enter air temperature from -40 to 140°F, relative humidity from 1 to 100%, and leaf offset from -30 to 30°F.";
+          vpdGuidance.textContent = "";
+          return;
+        }
+        function saturationVaporPressure(tempF) {
+          const tempC = (tempF - 32) * 5 / 9;
+          return 0.61078 * Math.exp((17.27 * tempC) / (tempC + 237.3));
+        }
+        const airSaturation = saturationVaporPressure(temperature);
+        const leafSaturation = saturationVaporPressure(temperature + leafOffset);
+        const actualVaporPressure = airSaturation * humidity / 100;
+        const vpd = leafSaturation - actualVaporPressure;
+        vpdResult.textContent = `Air saturation: ${airSaturation.toFixed(2)} kPa • Leaf saturation: ${leafSaturation.toFixed(2)} kPa • VPD: ${vpd.toFixed(2)} kPa`;
+
+        const stages = [
+          { name: "Seedling / Clone", min: 0.4, max: 0.8 },
+          { name: "Veg", min: 0.8, max: 1.2 },
+          { name: "Flower", min: 1.2, max: 1.6 }
+        ];
+        const matchingStages = stages.filter((stage) => vpd >= stage.min && vpd <= stage.max);
+        const guidance = matchingStages.length
+          ? `Current VPD is within the ${matchingStages.map((stage) => stage.name).join(" / ")} range.`
+          : vpd < stages[0].min
+            ? "Current VPD is below these typical stage ranges."
+            : "Current VPD is above these typical stage ranges.";
+        vpdGuidance.textContent = `${guidance} Seedling / Clone: 0.4–0.8 kPa • Veg: 0.8–1.2 kPa • Flower: 1.2–1.6 kPa.`;
+      }
+      regionSelector.addEventListener("change", updateFrostWindows);
+      document.querySelector("#mold-temp").addEventListener("input", updateMoldWatch);
+      document.querySelector("#mold-rh").addEventListener("input", updateMoldWatch);
+      Object.values(vpdInputs).forEach((input) => input.addEventListener("input", updateVpd));
+      updateFrostWindows();
+      updateMoldWatch();
+      updateVpd();
+
+      const spotlightPerson = { name: "Misfit Mountain Growerz", monogram: "MM", handle: "misfit_mountain_growerz", location: "Hartland, Maine" };
+      const people = [
+        { name: "Carly Sadler", monogram: "CS", status: "Invited", handle: "connect.the.cuts.studio", category: "Artists & makers" },
+        { name: "Fogarty's", monogram: "F", status: "Community pick", handle: "", category: "Shops & food" },
+        { name: "Green Truck", monogram: "GT", status: "On our radar", handle: "shopgreentruck", category: "Shops & food" },
+        { name: "Dirt Bag Grower", monogram: "DB", status: "Featured in stories", handle: "dirtbaggrower", category: "Growers" },
+        { name: "Dabbing Granny", monogram: "DG", status: "On our radar", handle: "dabbing_granny", category: "Artists & makers" },
+        { name: "Calibear Glass", monogram: "CB", status: "On our radar", handle: "calibearglass", category: "Artists & makers" },
+        { name: "207 Glass Co", monogram: "207", status: "On our radar", handle: "207glassco", category: "Artists & makers" },
+        { name: "Royal River Botanicals", monogram: "RR", status: "On our radar", handle: "royalriverbotanicals", category: "Brands & community" }
+      ];
+      const directory = document.querySelector("#directory");
+      const featuredCarousel = document.querySelector("#featured-carousel");
+      const featuredCounter = document.querySelector("#featured-counter");
+      const featuredPrev = document.querySelector("#featured-prev");
+      const featuredNext = document.querySelector("#featured-next");
+      const featuredViewAll = document.querySelector("#featured-view-all");
+      let featuredIndex = 0;
+      let featuredPaused = false;
+      function featuredCardsPerPage() {
+        return window.matchMedia("(min-width: 768px)").matches ? 3 : 2;
+      }
+      function updateFeaturedCarousel() {
+        const cards = [...directory.querySelectorAll(".person")];
+        const count = cards.length;
+        const perPage = featuredCardsPerPage();
+        const expanded = featuredCarousel.classList.contains("is-expanded");
+        featuredIndex = count ? Math.min(Math.floor(featuredIndex / perPage) * perPage, Math.floor((count - 1) / perPage) * perPage) : 0;
+        const first = count ? (expanded ? 1 : featuredIndex + 1) : 0;
+        const last = expanded ? count : Math.min(featuredIndex + perPage, count);
+        featuredCounter.textContent = `${first}–${last} of ${count}`;
+        featuredPrev.disabled = featuredNext.disabled = count <= perPage || expanded;
+        featuredViewAll.textContent = expanded ? "Show Carousel" : "View All";
+        featuredViewAll.setAttribute("aria-expanded", String(expanded));
+        const card = cards[0];
+        const gap = Number.parseFloat(getComputedStyle(directory).columnGap) || 0;
+        directory.style.transform = `translateX(-${card ? featuredIndex * (card.getBoundingClientRect().width + gap) : 0}px)`;
+      }
+      function moveFeaturedPage(direction) {
+        const count = directory.querySelectorAll(".person").length;
+        const perPage = featuredCardsPerPage();
+        const pageCount = Math.ceil(count / perPage);
+        if (pageCount < 2) return;
+        featuredIndex = ((Math.floor(featuredIndex / perPage) + direction + pageCount) % pageCount) * perPage;
+        updateFeaturedCarousel();
+      }
+      featuredPrev.addEventListener("click", () => moveFeaturedPage(-1));
+      featuredNext.addEventListener("click", () => moveFeaturedPage(1));
+      featuredViewAll.addEventListener("click", () => {
+        featuredCarousel.classList.toggle("is-expanded");
+        featuredIndex = 0;
+        updateFeaturedCarousel();
+      });
+      featuredCarousel.addEventListener("mouseenter", () => { featuredPaused = true; });
+      featuredCarousel.addEventListener("mouseleave", () => { featuredPaused = false; });
+      featuredCarousel.addEventListener("touchstart", () => { featuredPaused = true; }, { passive: true });
+      featuredCarousel.addEventListener("touchend", () => { featuredPaused = false; }, { passive: true });
+      featuredCarousel.addEventListener("touchcancel", () => { featuredPaused = false; }, { passive: true });
+      window.addEventListener("resize", updateFeaturedCarousel);
+      window.setInterval(() => {
+        if (featuredPaused || document.hidden || featuredCarousel.classList.contains("is-expanded") || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+        moveFeaturedPage(1);
+      }, 4500);
+      function profileUrl(handle) {
+        return `https://www.instagram.com/${encodeURIComponent(handle)}/`;
+      }
+      function avatarFor(person) {
+        const avatar = document.createElement(person.handle ? "a" : "span");
+        avatar.className = `avatar-tile${person.handle ? " avatar-link" : ""}`;
+        if (person.handle) {
+          avatar.href = profileUrl(person.handle);
+          avatar.target = "_blank";
+          avatar.rel = "noopener noreferrer";
+          avatar.setAttribute("aria-label", `${person.name} on Instagram`);
+        } else {
+          avatar.setAttribute("aria-hidden", "true");
+        }
+        const fallback = document.createElement("span");
+        fallback.className = "avatar-monogram";
+        fallback.textContent = person.monogram;
+        avatar.append(fallback);
+        if (person.handle) {
+          const image = document.createElement("img");
+          image.className = "avatar-image";
+          image.alt = "";
+          image.loading = "lazy";
+          image.decoding = "async";
+          image.onerror = () => image.remove();
+          const monogram = person.monogram.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+          const placeholder = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><rect width="100" height="100" fill="#153323"/><path d="M50 19c-15 12-21 25-17 38 4 12 16 18 17 18s13-6 17-18c4-13-2-26-17-38Z" fill="#9dc43b"/><path d="M50 32v32" stroke="#153323" stroke-width="3"/><text x="50" y="89" fill="#f5efe0" font-family="Arial,sans-serif" font-size="16" font-weight="700" text-anchor="middle">${monogram}</text></svg>`;
+          image.src = `data:image/svg+xml,${encodeURIComponent(placeholder)}`;
+          avatar.append(image);
+        }
+        return avatar;
+      }
+      function linkedName(person, className = "person-name-link") {
+        const heading = document.createElement("h3");
+        if (person.handle) {
+          const link = document.createElement("a");
+          link.className = className;
+          link.href = profileUrl(person.handle);
+          link.target = "_blank";
+          link.rel = "noopener noreferrer";
+          link.textContent = person.name;
+          heading.append(link);
+        } else {
+          heading.textContent = person.name;
+        }
+        return heading;
+      }
+      function renderSpotlight() {
+        const spotlight = document.querySelector("#spotlight-card");
+        const details = document.createElement("div");
+        details.append(linkedName(spotlightPerson, "spotlight-name"));
+        const location = document.createElement("p");
+        location.textContent = spotlightPerson.location;
+        details.append(location);
+        const handle = document.createElement("a");
+        handle.className = "person-handle";
+        handle.href = profileUrl(spotlightPerson.handle);
+        handle.target = "_blank";
+        handle.rel = "noopener noreferrer";
+        handle.textContent = `@${spotlightPerson.handle}`;
+        details.append(handle);
+        const confirmed = document.createElement("span");
+        confirmed.className = "confirmed";
+        confirmed.textContent = "CONFIRMED";
+        spotlight.replaceChildren(avatarFor(spotlightPerson, true), details, confirmed);
+      }
+      function renderPeople(filter) {
+        directory.replaceChildren(...people.filter((person) => filter === "Everyone" || person.category === filter).map((person) => {
+          const card = document.createElement("article");
+          card.className = "person";
+          const top = document.createElement("div");
+          top.className = "person-top";
+          top.append(avatarFor(person), linkedName(person));
+          card.append(top);
+          if (person.handle) {
+            const handle = document.createElement("a");
+            handle.className = "person-handle";
+            handle.href = profileUrl(person.handle);
+            handle.target = "_blank";
+            handle.rel = "noopener noreferrer";
+            handle.textContent = `@${person.handle}`;
+            card.append(handle);
+          }
+          const status = document.createElement("span");
+          status.className = `status${person.status === "On our radar" ? " radar" : ""}`;
+          status.textContent = person.status;
+          card.append(status);
+          return card;
+        }));
+        featuredIndex = 0;
+        updateFeaturedCarousel();
+      }
+      renderSpotlight();
+      renderPeople("Everyone");
+      document.querySelectorAll("[data-filter]").forEach((button) => {
+        button.addEventListener("click", () => {
+          document.querySelectorAll("[data-filter]").forEach((item) => item.setAttribute("aria-pressed", String(item === button)));
+          renderPeople(button.dataset.filter);
+        });
+      });
+
+      const dispatchList = document.querySelector("#dispatch-list");
+      fetch("posts.json")
+        .then((response) => {
+          if (!response.ok) throw new Error(`Could not load posts.json (${response.status})`);
+          return response.json();
+        })
+        .then((posts) => {
+          if (!Array.isArray(posts)) throw new Error("posts.json must contain an array.");
+          const items = posts.filter((post) => post && typeof post.title === "string" && typeof post.date === "string" && typeof post.url === "string");
+          if (!items.length) throw new Error("No valid dispatch entries were found.");
+          dispatchList.replaceChildren(...items.slice(0, 4).map((post) => {
+            const item = document.createElement("li");
+            const link = document.createElement("a");
+            const source = new URL(post.url, location.href);
+            const postFile = source.searchParams.get("post");
+            const slug = (postFile || post.title.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "")).replace(/\.md$/i, "");
+            link.href = `article.html?slug=${encodeURIComponent(slug)}${postFile ? `&post=${encodeURIComponent(postFile)}` : ""}`;
+            link.textContent = post.title;
+            const date = document.createElement("small");
+            date.textContent = post.date;
+            item.append(link, date);
+            return item;
+          }));
+        })
+        .catch((error) => {
+          dispatchList.replaceChildren();
+          const item = document.createElement("li");
+          item.textContent = `Dispatches unavailable: ${error.message}`;
+          dispatchList.append(item);
+        });
+
+      const cities = [
+        { name: "Portland, ME", lat: 43.6591, lon: -70.2568, nws: "https://forecast.weather.gov/MapClick.php?lat=43.66&lon=-70.26", fallback: [36, 31, 4, "NE", 79, 43, 31, 3, "Heavy rain, H 46° / L 36°, precip. 100%."] },
+        { name: "Concord, NH", lat: 43.2081, lon: -71.5376, nws: "https://forecast.weather.gov/MapClick.php?lat=43.21&lon=-71.54", fallback: [36, 31, 2, "NW", 76, 42, 25, 5, "Heavy rain, H 45° / L 33°, precip. 100%."] },
+        { name: "Boston, MA", lat: 42.3601, lon: -71.0589, nws: "https://forecast.weather.gov/MapClick.php?lat=42.36&lon=-71.06", fallback: [38, 33, 1, "NW", 74, 49, 32, 1, "Heavy rain, H 51° / L 38°, precip. 100%."] }
+      ];
+      const weatherGrid = document.querySelector("#weather-grid");
+      const weatherStatus = document.querySelector("#weather-status");
+      const WEATHER_REFRESH_INTERVAL = 15 * 60 * 1000;
+      let weatherRefreshInProgress = false;
+      let lastWeatherAttempt = 0;
+      const cardinal = (direction) => ["N", "NE", "E", "SE", "S", "SW", "W", "NW"][Math.round(direction / 45) % 8];
+      function weatherCard(city, values) {
+        const [temp, feels, wind, direction, humidity, high, low, precip, tomorrow] = values;
+        const card = document.createElement("article");
+        card.className = "weather-city";
+        const title = document.createElement("h3");
+        title.textContent = city.name;
+        const temperature = document.createElement("div");
+        temperature.className = "weather-temp";
+        const current = document.createElement("strong");
+        current.textContent = `${Math.round(temp)}°F`;
+        const apparent = document.createElement("span");
+        apparent.textContent = `FEELS LIKE ${Math.round(feels)}°`;
+        temperature.append(current, apparent);
+        const stats = document.createElement("p");
+        stats.className = "weather-stats";
+        stats.textContent = `Wind ${Math.round(wind)} mph ${direction} • Humidity ${Math.round(humidity)}% • H ${Math.round(high)}° / L ${Math.round(low)}° • Precip ${Math.round(precip)}%`;
+        const forecast = document.createElement("p");
+        forecast.className = "weather-tomorrow";
+        forecast.textContent = `Tomorrow: ${tomorrow}`;
+        const link = document.createElement("a");
+        link.href = city.nws;
+        link.target = "_blank";
+        link.rel = "noopener noreferrer";
+        link.textContent = "NWS forecast ↗";
+        card.append(title, temperature, stats, forecast, link);
+        return card;
+      }
+      function showSnapshot() {
+        weatherGrid.replaceChildren(...cities.map((city) => weatherCard(city, city.fallback)));
+        weatherStatus.textContent = "Snapshot: Dec 27, 2026 • 8:00 PM ET. Refresh for live readings.";
+      }
+      function weatherDescription(code) {
+        if (code >= 95) return "Thunderstorms";
+        if (code >= 80) return "Rain showers";
+        if (code >= 71) return "Snow";
+        if (code >= 61) return "Rain";
+        if (code >= 51) return "Drizzle";
+        if (code >= 45) return "Fog";
+        if (code >= 3) return "Cloudy";
+        if (code === 1 || code === 2) return "Partly cloudy";
+        return "Clear";
+      }
+      async function refreshWeather() {
+        if (weatherRefreshInProgress) return;
+        weatherRefreshInProgress = true;
+        lastWeatherAttempt = Date.now();
+        const button = document.querySelector("#weather-refresh");
+        button.disabled = true;
+        button.textContent = "Loading…";
+        try {
+          const readings = await Promise.all(cities.map(async (city) => {
+            const params = new URLSearchParams({
+              latitude: city.lat, longitude: city.lon,
+              current: "temperature_2m,apparent_temperature,relative_humidity_2m,wind_speed_10m,wind_direction_10m",
+              daily: "temperature_2m_max,temperature_2m_min,precipitation_probability_max,weather_code",
+              temperature_unit: "fahrenheit", wind_speed_unit: "mph",
+              timezone: "America/New_York", forecast_days: "2"
+            });
+            const response = await fetch(`https://api.open-meteo.com/v1/forecast?${params}`);
+            if (!response.ok) throw new Error(`Open-Meteo returned ${response.status}`);
+            const data = await response.json();
+            if (!data.current || !data.daily || data.daily.time.length < 2) throw new Error(`Incomplete weather data for ${city.name}`);
+            const tomorrow = `${weatherDescription(data.daily.weather_code[1])}, H ${Math.round(data.daily.temperature_2m_max[1])}° / L ${Math.round(data.daily.temperature_2m_min[1])}°, precip. ${Math.round(data.daily.precipitation_probability_max[1] || 0)}%.`;
+            return [data.current.temperature_2m, data.current.apparent_temperature, data.current.wind_speed_10m, cardinal(data.current.wind_direction_10m), data.current.relative_humidity_2m, data.daily.temperature_2m_max[0], data.daily.temperature_2m_min[0], data.daily.precipitation_probability_max[0] || 0, tomorrow];
+          }));
+          weatherGrid.replaceChildren(...cities.map((city, index) => weatherCard(city, readings[index])));
+          weatherStatus.textContent = `Live readings from Open-Meteo • Updated ${new Intl.DateTimeFormat("en-US", { timeZone: "America/New_York", hour: "numeric", minute: "2-digit", timeZoneName: "short" }).format(new Date())} • Auto-refreshes every 15 min.`;
+        } catch (error) {
+          showSnapshot();
+          weatherStatus.textContent = `Live weather unavailable (${error.message}). Showing Dec 27, 2026 • 8:00 PM ET snapshot.`;
+        } finally {
+          weatherRefreshInProgress = false;
+          button.disabled = false;
+          button.textContent = "Refresh";
+        }
+      }
+      showSnapshot();
+      weatherStatus.textContent = "Loading live readings from Open-Meteo…";
+      document.querySelector("#weather-refresh").addEventListener("click", refreshWeather);
+      void refreshWeather();
+      window.setInterval(() => {
+        if (!document.hidden) void refreshWeather();
+      }, WEATHER_REFRESH_INTERVAL);
+      document.addEventListener("visibilitychange", () => {
+        if (!document.hidden && Date.now() - lastWeatherAttempt >= WEATHER_REFRESH_INTERVAL) void refreshWeather();
+      });
+
+      const featuredIssue = document.querySelector("#featured-issue");
+      const countdownCard = document.querySelector("#issue-two");
+      const pastIssuesList = document.querySelector("#past-issues-list");
+      const issueRoadmap = document.querySelector(".roadmap");
+      let countdownInterval;
+
+      function formatIssueDate(timestamp) {
+        return new Date(timestamp).toLocaleDateString("en-US", {
+          month: "long",
+          day: "numeric",
+          year: "numeric",
+          timeZone: "America/New_York"
+        });
+      }
+
+      function renderIssueLink(issue, text, className) {
+        if (!issue.gumroadUrl) return null;
+        const link = document.createElement("a");
+        link.className = className;
+        link.href = issue.gumroadUrl;
+        link.target = "_blank";
+        link.rel = "noopener noreferrer";
+        link.textContent = text;
+        return link;
+      }
+
+      function renderMagazine() {
+        window.clearInterval(countdownInterval);
+        const now = Date.now();
+        const released = issues
+          .filter((issue) => new Date(issue.releaseDate).getTime() <= now)
+          .sort((a, b) => new Date(b.releaseDate).getTime() - new Date(a.releaseDate).getTime());
+        const upcoming = issues
+          .filter((issue) => new Date(issue.releaseDate).getTime() > now)
+          .sort((a, b) => new Date(a.releaseDate).getTime() - new Date(b.releaseDate).getTime());
+        const latest = released[0];
+
+        issueRoadmap.querySelectorAll(".issue-roadmap-card").forEach((card) => card.remove());
+        const almanacCard = issueRoadmap.querySelector(".roadmap-card");
+        for (const issue of issues) {
+          const card = document.createElement("div");
+          card.className = "roadmap-card issue-roadmap-card";
+          const title = document.createElement("strong");
+          title.textContent = `Issue #${issue.number} — ${issue.price ? `$${issue.price}` : issue.title}`;
+          const date = document.createElement("span");
+          date.textContent = new Date(issue.releaseDate).getTime() <= now
+            ? "Out now"
+            : formatIssueDate(issue.releaseDate);
+          card.append(title, date);
+          issueRoadmap.insertBefore(card, almanacCard);
+        }
+
+        featuredIssue.replaceChildren();
+        featuredIssue.hidden = !latest;
+        if (latest) {
+          const kicker = document.createElement("p");
+          kicker.className = "kicker";
+          kicker.textContent = `AVAILABLE NOW • ISSUE #${String(latest.number).padStart(2, "0")}`;
+          const title = document.createElement("h3");
+          title.textContent = latest.title;
+          const subtitle = document.createElement("p");
+          subtitle.textContent = latest.subtitle;
+          featuredIssue.append(kicker, title);
+          if (latest.subtitle) featuredIssue.append(subtitle);
+          const link = renderIssueLink(
+            latest,
+            `Buy Issue #${latest.number} on Gumroad ↗ — $${latest.price}`,
+            "button button-full"
+          );
+          if (link) {
+            featuredIssue.append(link);
+          } else {
+            const status = document.createElement("p");
+            status.textContent = "Link coming soon";
+            featuredIssue.append(status);
+          }
+        }
+
+        pastIssuesList.replaceChildren(...released.map((issue) => {
+          const item = document.createElement("li");
+          item.className = "past-issue";
+          const title = document.createElement("h4");
+          title.textContent = `Issue #${issue.number}: ${issue.title}`;
+          item.append(title);
+          if (issue.subtitle) {
+            const subtitle = document.createElement("p");
+            subtitle.textContent = issue.subtitle;
+            item.append(subtitle);
+          }
+          const link = renderIssueLink(issue, "Buy on Gumroad ↗", "");
+          if (link) {
+            item.append(link);
+          } else {
+            const status = document.createElement("p");
+            status.textContent = "Link coming soon";
+            item.append(status);
+          }
+          return item;
+        }));
+
+        const nextIssue = upcoming[0];
+        countdownCard.hidden = !nextIssue;
+        if (nextIssue) {
+          const target = new Date(nextIssue.releaseDate).getTime();
+          document.querySelector("#countdown-kicker").textContent =
+            `COMING SOON • ISSUE #${String(nextIssue.number).padStart(2, "0")}`;
+          document.querySelector("#countdown-title").textContent =
+            `Issue #${nextIssue.number}: ${nextIssue.title}`;
+          document.querySelector("#countdown-message").textContent =
+            `Releases ${formatIssueDate(target)}.`;
+          const updateCountdown = () => {
+            const left = Math.max(0, target - Date.now());
+            const units = { days: 86400000, hours: 3600000, mins: 60000, secs: 1000 };
+            let remainder = left;
+            for (const [id, size] of Object.entries(units)) {
+              const value = Math.floor(remainder / size);
+              document.querySelector(`#${id}`).textContent = String(
+                id === "days" ? value : value % (id === "hours" ? 24 : 60)
+              ).padStart(2, "0");
+              remainder %= size;
+            }
+            if (left === 0) renderMagazine();
+          };
+          updateCountdown();
+          if (target > Date.now()) countdownInterval = window.setInterval(updateCountdown, 1000);
+        }
+      }
+
+      renderMagazine();
+
+      const dropAlertForm = document.querySelector("#drop-alert-form");
+      const dropAlertEmail = document.querySelector("#drop-alert-email");
+      const dropAlertStatus = document.querySelector("#drop-alert-status");
+      dropAlertForm.action = SIGNUP_ENDPOINT || "#magazine";
+      dropAlertForm.addEventListener("submit", async (event) => {
+        event.preventDefault();
+        const email = dropAlertEmail.value.trim();
+        dropAlertEmail.value = email;
+        dropAlertStatus.dataset.state = "";
+
+        if (!dropAlertEmail.validity.valid) {
+          dropAlertStatus.dataset.state = "error";
+          dropAlertStatus.textContent = "Please enter a valid email address.";
+          dropAlertEmail.focus();
+          return;
+        }
+
+        try {
+          if (SIGNUP_ENDPOINT) {
+            const response = await fetch(SIGNUP_ENDPOINT, {
+              method: "POST",
+              headers: { "Content-Type": "application/json", Accept: "application/json" },
+              body: JSON.stringify({ email })
+            });
+            if (!response.ok) throw new Error("Signup request failed");
+          } else {
+            const savedEmails = JSON.parse(localStorage.getItem(DROP_ALERT_STORAGE_KEY) || "[]");
+            if (!Array.isArray(savedEmails)) throw new Error("Saved email list is invalid");
+            const duplicate = savedEmails.some(
+              (savedEmail) => typeof savedEmail === "string" && savedEmail.toLowerCase() === email.toLowerCase()
+            );
+            if (!duplicate) {
+              savedEmails.push(email);
+              localStorage.setItem(DROP_ALERT_STORAGE_KEY, JSON.stringify(savedEmails));
+            }
+          }
+          dropAlertStatus.dataset.state = "success";
+          dropAlertStatus.textContent = "You're on the list for the next drop.";
+          dropAlertForm.reset();
+        } catch (error) {
+          dropAlertStatus.dataset.state = "error";
+          dropAlertStatus.textContent = "Could not complete signup right now. Please try again.";
+        }
+      });
+
+      const pitchFields = ["pitch-name", "pitch-handle", "pitch-type", "pitch-town", "pitch-idea"].map((id) => document.getElementById(id));
+      const pitchPreview = document.querySelector("#pitch-preview");
+      const pitchError = document.querySelector("#pitch-error");
+      function buildPitch() {
+        const [name, handle, type, town, idea] = pitchFields.map((field) => field.value.trim());
+        const parts = ["Hey North Herb! I’d love to be considered for a feature."];
+        if (name) parts.push(`I’m ${name}${type ? `, a ${type.toLowerCase()}` : ""}.`);
+        if (handle) parts.push(`Instagram: ${handle.startsWith("@") ? handle : `@${handle}`}`);
+        if (town) parts.push(`I’m based in ${town}.`);
+        if (idea) parts.push(`Here’s what I think you should feature: ${idea}`);
+        return parts.join("\n\n");
+      }
+      document.querySelector("#pitch-form").addEventListener("input", () => {
+        pitchPreview.textContent = buildPitch();
+        pitchError.textContent = "";
+      });
+      const prohibited = /\b(?:spam|scam|hate|kill|slur|crypto giveaway|follow for follow)\b/i;
+      function validPitch() {
+        const text = buildPitch();
+        if (prohibited.test(text)) {
+          pitchError.textContent = "Please revise your pitch: it contains language we cannot copy or send.";
+          return false;
+        }
+        pitchError.textContent = "";
+        return true;
+      }
+      document.querySelector("#copy-pitch").addEventListener("click", async () => {
+        if (!validPitch()) return;
+        try {
+          await navigator.clipboard.writeText(buildPitch());
+          pitchError.textContent = "Pitch copied. Paste it into your Instagram message.";
+        } catch (error) {
+          pitchError.textContent = `Could not copy the pitch (${error.message}). Select the preview text and copy it manually.`;
+        }
+      });
+      document.querySelector("#dm-pitch").addEventListener("click", (event) => {
+        if (!validPitch()) event.preventDefault();
+      });
+
+      const installButton = document.querySelector("#install-app");
+      const installNote = document.querySelector("#install-note");
+      let installPrompt = null;
+      const standaloneDisplay = window.matchMedia("(display-mode: standalone)");
+      function updateInstallButton() {
+        installButton.hidden = standaloneDisplay.matches || navigator.standalone === true;
+      }
+      updateInstallButton();
+      standaloneDisplay.addEventListener?.("change", updateInstallButton);
+      window.addEventListener("beforeinstallprompt", (event) => {
+        event.preventDefault();
+        installPrompt = event;
+      });
+      window.addEventListener("appinstalled", () => {
+        installPrompt = null;
+        installNote.hidden = true;
+        installButton.hidden = true;
+      });
+      installButton.addEventListener("click", async () => {
+        if (!installPrompt) {
+          installNote.hidden = !installNote.hidden;
+          return;
+        }
+        const promptEvent = installPrompt;
+        installPrompt = null;
+        installNote.hidden = true;
+        await promptEvent.prompt();
+      });
+      document.querySelector("#dismiss-install-note").addEventListener("click", () => {
+        installNote.hidden = true;
+      });
+
+      if ("serviceWorker" in navigator) {
+        window.addEventListener("load", () => {
+          navigator.serviceWorker.register("./sw.js")
+            .catch((error) => console.warn("Service worker registration failed.", error));
+        }, { once: true });
+      }
+    })();
+  </script>
 </body>
 </html>

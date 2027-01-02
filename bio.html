@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#09120d">
+  <meta name="description" content="The North Herb — Northeast cannabis culture, stories, and field notes.">
+  <title>The North Herb</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+      background: #09120d;
+      color: #f5efe0;
+    }
+    * { box-sizing: border-box; }
+    body {
+      display: grid;
+      min-height: 100svh;
+      margin: 0;
+      padding: 2rem 1rem 4.5rem;
+      place-items: center;
+    }
+    main {
+      width: min(100%, 420px);
+      text-align: center;
+    }
+    h1 {
+      margin: 0;
+      color: #f5efe0;
+      font: 800 clamp(2.5rem, 11vw, 3.5rem)/.95 Georgia, serif;
+    }
+    p {
+      margin: .8rem 0 1.4rem;
+      color: #d3dacd;
+      line-height: 1.5;
+    }
+    nav {
+      display: grid;
+      gap: .7rem;
+    }
+    nav a {
+      display: flex;
+      min-height: 52px;
+      align-items: center;
+      justify-content: center;
+      padding: .8rem 1rem;
+      border: 2px solid #e5b817;
+      border-radius: 10px;
+      background: #153323;
+      color: #f5efe0;
+      font-weight: 750;
+      text-decoration: none;
+    }
+    nav a:focus-visible {
+      outline: 3px solid #f5efe0;
+      outline-offset: 3px;
+    }
+    .compliance-bar {
+      position: fixed;
+      z-index: 1;
+      right: 0;
+      bottom: 0;
+      left: 0;
+      padding: .6rem 1rem calc(.6rem + env(safe-area-inset-bottom));
+      border-top: 2px solid #e5b817;
+      background: #09120d;
+      color: #f5efe0;
+      font: 700 .62rem/1.35 ui-monospace, SFMono-Regular, Menlo, monospace;
+      letter-spacing: .04em;
+      text-align: center;
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <h1>THE NORTH HERB</h1>
+    <p>Northeast cannabis culture, stories, and field notes.</p>
+    <nav aria-label="The North Herb">
+      <a href="links.html">LINKS</a>
+      <a href="rules.html">RULES &amp; LEGAL</a>
+    </nav>
+  </main>
+  <aside class="compliance-bar" aria-label="Compliance notice">
+    21+ ONLY • EDUCATIONAL &amp; NORTHEAST CULTURE • NFS (NO CANNABIS SOLD)
+  </aside>
+</body>
+</html>
