@@ -323,6 +323,22 @@
     .count-unit { padding: .45rem .2rem; border: 1px solid var(--lime); border-radius: 7px; text-align: center; }
     .count-unit strong { display: block; color: var(--lime); font: 1.45rem/.95 var(--display); }
     .count-unit span { font: .52rem var(--mono); letter-spacing: .05em; }
+    .past-issues-panel { margin-top: .65rem; padding: .9rem; border: 2px solid var(--line); border-radius: 12px; }
+    .past-issues-panel h3 { margin: 0 0 .55rem; color: var(--green); font: 1.7rem/.95 var(--display); text-transform: uppercase; }
+    .past-issues-list { display: grid; gap: .5rem; margin: 0; padding: 0; list-style: none; }
+    .past-issue { padding: .65rem; border: 1px solid var(--line); border-left: 4px solid var(--gold); border-radius: 9px; }
+    .past-issue h4 { margin: 0 0 .25rem; color: var(--green); font: 1.15rem/.98 var(--display); text-transform: uppercase; }
+    .past-issue p { margin: .2rem 0 .4rem; font-size: .78rem; }
+    .past-issue a { color: var(--green); font-weight: 800; text-underline-offset: 3px; }
+    .drop-alert { margin-top: .7rem; padding-top: .65rem; border-top: 1px solid var(--line); }
+    .drop-alert h4 { margin: 0 0 .25rem; color: var(--green); font: 1.08rem/1.05 var(--display); }
+    .drop-alert p { margin: 0 0 .45rem; font-size: .76rem; }
+    .drop-alert-form { display: flex; flex-wrap: wrap; gap: .4rem; align-items: end; }
+    .drop-alert-form label { flex: 0 0 100%; font: 800 .61rem var(--mono); }
+    .drop-alert-form input { flex: 1 1 12rem; min-width: 0; min-height: 42px; padding: .55rem; border: 1px solid var(--green); border-radius: 7px; background: white; color: var(--ink); font-size: .83rem; }
+    .drop-alert-form .button { flex: 1 1 8rem; }
+    .drop-alert-status { min-height: 1.2em; margin: .4rem 0 0 !important; color: var(--green); font: .65rem var(--mono); }
+    .drop-alert-status[data-state="error"] { color: var(--red); }
     .roadmap { display: grid; gap: .5rem; margin-top: .65rem; }
     .roadmap-card { padding: .65rem; border: 2px solid var(--line); border-radius: 10px; background: var(--cream); color: var(--ink); }
     .roadmap-card strong { display: block; color: var(--green); font: 1.15rem/.95 var(--display); }
@@ -505,7 +521,7 @@
       </div>
       <nav class="nav-rows" aria-label="Main navigation">
         <div class="nav-row"><a href="#weather">WEATHER</a><a href="#shop">SHOP</a><a href="#magazine">MAGAZINE</a><a href="#featured">FEATURED</a><a href="rules.html">RULES &amp; LEGAL</a></div>
-        <div class="nav-row"><a href="#tools">TOOLS</a><a href="rules.html">LINKS</a><a href="https://instagram.com/thenorthherbmag" target="_blank" rel="noopener noreferrer">BACKUP ↗</a><a href="https://youtube.com/@thenorthherb" target="_blank" rel="noopener noreferrer">YouTube ↗</a><button class="install-app" id="install-app" type="button">INSTALL APP</button></div>
+        <div class="nav-row"><a href="#tools">TOOLS</a><a href="links.html">LINKS</a><a href="https://instagram.com/thenorthherbmag" target="_blank" rel="noopener noreferrer">BACKUP ↗</a><a href="https://youtube.com/@thenorthherb" target="_blank" rel="noopener noreferrer">YouTube ↗</a><button class="install-app" id="install-app" type="button">INSTALL APP</button></div>
       </nav>
       <p class="install-note" id="install-note" role="status" hidden>Chrome: tap ⋮ → Add to Home screen • iPhone Safari: tap Share → Add to Home Screen <button id="dismiss-install-note" type="button" aria-label="Dismiss install instructions">×</button></p>
     </div>
@@ -595,15 +611,46 @@
       </div>
     </section>
 
-    <section id="magazine" class="card forest" aria-labelledby="magazine-title">
-      <p class="kicker">REPORTS FROM THE COLD END</p><h2 class="section-title" id="magazine-title">The magazine</h2>
+    <section id="past-issues" class="card forest" aria-labelledby="magazine-title">
+      <p id="magazine" class="kicker">BACK CATALOG</p><h2 class="section-title" id="magazine-title">The magazine</h2>
       <div class="magazine-grid">
-        <article class="issue-card"><p class="kicker">THE FIRST EDITION</p><h3>Issue #1</h3><p>14 pages • Northeast cannabis culture, stories, and field notes.</p><a class="button button-full" href="https://thenorthherb.gumroad.com" target="_blank" rel="noopener noreferrer">Buy Issue #1 on Gumroad ↗ — $5</a></article>
-        <article class="issue-card countdown" id="issue-two"><p class="kicker">COMING SOON</p><h3>Issue #2 drops<br>Jan 15, 2027</h3><p>Next dispatch lands in:</p><div class="countdown-grid" id="countdown" aria-label="Countdown to Issue 2"><div class="count-unit"><strong id="days">—</strong><span>DAYS</span></div><div class="count-unit"><strong id="hours">—</strong><span>HOURS</span></div><div class="count-unit"><strong id="mins">—</strong><span>MINS</span></div><div class="count-unit"><strong id="secs">—</strong><span>SECS</span></div></div><p class="muted" id="countdown-message">Issue #2 is on the way.</p></article>
+        <article class="issue-card" id="featured-issue" hidden></article>
+        <article class="issue-card countdown" id="issue-two" hidden>
+          <p class="kicker" id="countdown-kicker"></p>
+          <h3 id="countdown-title"></h3>
+          <p>Next dispatch lands in:</p>
+          <div class="countdown-grid" id="countdown" aria-label="Countdown to next issue">
+            <div class="count-unit"><strong id="days">—</strong><span>DAYS</span></div>
+            <div class="count-unit"><strong id="hours">—</strong><span>HOURS</span></div>
+            <div class="count-unit"><strong id="mins">—</strong><span>MINS</span></div>
+            <div class="count-unit"><strong id="secs">—</strong><span>SECS</span></div>
+          </div>
+          <p class="muted" id="countdown-message">The next issue is on the way.</p>
+        </article>
       </div>
+      <article class="past-issues-panel cream" aria-labelledby="past-issues-heading">
+        <h3 id="past-issues-heading">Past Issues</h3>
+        <ul class="past-issues-list" id="past-issues-list"></ul>
+        <section class="drop-alert" aria-labelledby="drop-alert-heading">
+          <h4 id="drop-alert-heading">Get notified when the next issue drops</h4>
+          <p>One email when a new edition goes live. Past issues stay available anytime for $5 each.</p>
+          <form id="drop-alert-form" class="drop-alert-form" action="#magazine" method="post" novalidate>
+            <label for="drop-alert-email">Email address</label>
+            <input
+              id="drop-alert-email"
+              name="email"
+              type="email"
+              required
+              autocomplete="email"
+              placeholder="you@example.com"
+              aria-describedby="drop-alert-status"
+            />
+            <button type="submit" class="button">Notify Me</button>
+          </form>
+          <p id="drop-alert-status" class="drop-alert-status" role="status" aria-live="polite"></p>
+        </section>
+      </article>
       <div class="roadmap">
-        <div class="roadmap-card"><strong>Issue #1 — $5</strong><span>14 pages • Out now</span></div>
-        <div class="roadmap-card"><strong>Issue #2</strong><span>January 15, 2027</span></div>
         <div class="roadmap-card"><strong>The Almanac</strong><span>Regional growing reference</span></div>
       </div>
     </section>
@@ -652,7 +699,7 @@
     <section id="tools" class="card forest" aria-labelledby="tools-title">
       <p class="kicker">FIELD NOTES &amp; USEFUL THINGS</p><h2 class="section-title" id="tools-title">North Herb tools</h2>
       <div class="filter-pills" aria-label="North Herb tools">
-        <a class="filter-pill" href="#tools">Atlas</a><a class="filter-pill" href="#tools">Jobs</a><a class="filter-pill" href="#tools">Club</a><a class="filter-pill" href="#tools">Reader</a><a class="filter-pill" href="#tools">Almanac</a><a class="filter-pill" href="#tools">Beginner Guide</a><a class="filter-pill" href="#tools">Calculators</a><a class="filter-pill" href="rules.html">Links</a>
+        <a class="filter-pill" href="#tools">Atlas</a><a class="filter-pill" href="#tools">Jobs</a><a class="filter-pill" href="#tools">Club</a><a class="filter-pill" href="#tools">Reader</a><a class="filter-pill" href="#tools">Almanac</a><a class="filter-pill" href="#tools">Beginner Guide</a><a class="filter-pill" href="#tools">Calculators</a><a class="filter-pill" href="links.html">Links</a>
       </div>
       <a class="button button-full" href="#tools">Open the Tools hub →</a>
       <div class="tools-calculators">
@@ -719,6 +766,27 @@
   <script>
     (() => {
       "use strict";
+      const issues = [
+        {
+          number: 1,
+          title: "Premiere Issue",
+          subtitle: "14 pages • Northeast cannabis culture, stories, and field notes.",
+          price: 5,
+          releaseDate: "2026-01-01T00:00:00-05:00",
+          gumroadUrl: "https://thenorthherb.gumroad.com"
+        },
+        {
+          number: 2,
+          title: "Street Art Edition",
+          subtitle: "",
+          price: "",
+          releaseDate: "2027-01-15T00:00:00-05:00",
+          gumroadUrl: ""
+        }
+      ];
+      // Replace with the Buttondown, Mailchimp, or Formspree signup URL when configured.
+      const SIGNUP_ENDPOINT = "";
+      const DROP_ALERT_STORAGE_KEY = "magazine_drop_alerts";
       const boxingDayEnds = new Date("2026-12-28T23:59:59-05:00").getTime();
       const promoBanner = document.querySelector("#promo-banner");
       const boxingDayCallout = document.querySelector("#boxing-day-callout");
@@ -1361,20 +1429,180 @@
         if (!document.hidden && Date.now() - lastWeatherAttempt >= WEATHER_REFRESH_INTERVAL) void refreshWeather();
       });
 
-      const target = new Date("2027-01-15T00:00:00-05:00").getTime();
-      function updateCountdown() {
-        const left = Math.max(0, target - Date.now());
-        const units = { days: 86400000, hours: 3600000, mins: 60000, secs: 1000 };
-        let remainder = left;
-        for (const [id, size] of Object.entries(units)) {
-          const value = Math.floor(remainder / size);
-          document.querySelector(`#${id}`).textContent = String(id === "days" ? value : value % (id === "hours" ? 24 : 60)).padStart(2, "0");
-          remainder %= size;
-        }
-        if (left === 0) document.querySelector("#countdown-message").textContent = "Issue #2 is here.";
+      const featuredIssue = document.querySelector("#featured-issue");
+      const countdownCard = document.querySelector("#issue-two");
+      const pastIssuesList = document.querySelector("#past-issues-list");
+      const issueRoadmap = document.querySelector(".roadmap");
+      let countdownInterval;
+
+      function formatIssueDate(timestamp) {
+        return new Date(timestamp).toLocaleDateString("en-US", {
+          month: "long",
+          day: "numeric",
+          year: "numeric",
+          timeZone: "America/New_York"
+        });
       }
-      updateCountdown();
-      window.setInterval(updateCountdown, 1000);
+
+      function renderIssueLink(issue, text, className) {
+        if (!issue.gumroadUrl) return null;
+        const link = document.createElement("a");
+        link.className = className;
+        link.href = issue.gumroadUrl;
+        link.target = "_blank";
+        link.rel = "noopener noreferrer";
+        link.textContent = text;
+        return link;
+      }
+
+      function renderMagazine() {
+        window.clearInterval(countdownInterval);
+        const now = Date.now();
+        const released = issues
+          .filter((issue) => new Date(issue.releaseDate).getTime() <= now)
+          .sort((a, b) => new Date(b.releaseDate).getTime() - new Date(a.releaseDate).getTime());
+        const upcoming = issues
+          .filter((issue) => new Date(issue.releaseDate).getTime() > now)
+          .sort((a, b) => new Date(a.releaseDate).getTime() - new Date(b.releaseDate).getTime());
+        const latest = released[0];
+
+        issueRoadmap.querySelectorAll(".issue-roadmap-card").forEach((card) => card.remove());
+        const almanacCard = issueRoadmap.querySelector(".roadmap-card");
+        for (const issue of issues) {
+          const card = document.createElement("div");
+          card.className = "roadmap-card issue-roadmap-card";
+          const title = document.createElement("strong");
+          title.textContent = `Issue #${issue.number} — ${issue.price ? `$${issue.price}` : issue.title}`;
+          const date = document.createElement("span");
+          date.textContent = new Date(issue.releaseDate).getTime() <= now
+            ? "Out now"
+            : formatIssueDate(issue.releaseDate);
+          card.append(title, date);
+          issueRoadmap.insertBefore(card, almanacCard);
+        }
+
+        featuredIssue.replaceChildren();
+        featuredIssue.hidden = !latest;
+        if (latest) {
+          const kicker = document.createElement("p");
+          kicker.className = "kicker";
+          kicker.textContent = `AVAILABLE NOW • ISSUE #${String(latest.number).padStart(2, "0")}`;
+          const title = document.createElement("h3");
+          title.textContent = latest.title;
+          const subtitle = document.createElement("p");
+          subtitle.textContent = latest.subtitle;
+          featuredIssue.append(kicker, title);
+          if (latest.subtitle) featuredIssue.append(subtitle);
+          const link = renderIssueLink(
+            latest,
+            `Buy Issue #${latest.number} on Gumroad ↗ — $${latest.price}`,
+            "button button-full"
+          );
+          if (link) {
+            featuredIssue.append(link);
+          } else {
+            const status = document.createElement("p");
+            status.textContent = "Link coming soon";
+            featuredIssue.append(status);
+          }
+        }
+
+        pastIssuesList.replaceChildren(...released.map((issue) => {
+          const item = document.createElement("li");
+          item.className = "past-issue";
+          const title = document.createElement("h4");
+          title.textContent = `Issue #${issue.number}: ${issue.title}`;
+          item.append(title);
+          if (issue.subtitle) {
+            const subtitle = document.createElement("p");
+            subtitle.textContent = issue.subtitle;
+            item.append(subtitle);
+          }
+          const link = renderIssueLink(issue, "Buy on Gumroad ↗", "");
+          if (link) {
+            item.append(link);
+          } else {
+            const status = document.createElement("p");
+            status.textContent = "Link coming soon";
+            item.append(status);
+          }
+          return item;
+        }));
+
+        const nextIssue = upcoming[0];
+        countdownCard.hidden = !nextIssue;
+        if (nextIssue) {
+          const target = new Date(nextIssue.releaseDate).getTime();
+          document.querySelector("#countdown-kicker").textContent =
+            `COMING SOON • ISSUE #${String(nextIssue.number).padStart(2, "0")}`;
+          document.querySelector("#countdown-title").textContent =
+            `Issue #${nextIssue.number}: ${nextIssue.title}`;
+          document.querySelector("#countdown-message").textContent =
+            `Releases ${formatIssueDate(target)}.`;
+          const updateCountdown = () => {
+            const left = Math.max(0, target - Date.now());
+            const units = { days: 86400000, hours: 3600000, mins: 60000, secs: 1000 };
+            let remainder = left;
+            for (const [id, size] of Object.entries(units)) {
+              const value = Math.floor(remainder / size);
+              document.querySelector(`#${id}`).textContent = String(
+                id === "days" ? value : value % (id === "hours" ? 24 : 60)
+              ).padStart(2, "0");
+              remainder %= size;
+            }
+            if (left === 0) renderMagazine();
+          };
+          updateCountdown();
+          if (target > Date.now()) countdownInterval = window.setInterval(updateCountdown, 1000);
+        }
+      }
+
+      renderMagazine();
+
+      const dropAlertForm = document.querySelector("#drop-alert-form");
+      const dropAlertEmail = document.querySelector("#drop-alert-email");
+      const dropAlertStatus = document.querySelector("#drop-alert-status");
+      dropAlertForm.action = SIGNUP_ENDPOINT || "#magazine";
+      dropAlertForm.addEventListener("submit", async (event) => {
+        event.preventDefault();
+        const email = dropAlertEmail.value.trim();
+        dropAlertEmail.value = email;
+        dropAlertStatus.dataset.state = "";
+
+        if (!dropAlertEmail.validity.valid) {
+          dropAlertStatus.dataset.state = "error";
+          dropAlertStatus.textContent = "Please enter a valid email address.";
+          dropAlertEmail.focus();
+          return;
+        }
+
+        try {
+          if (SIGNUP_ENDPOINT) {
+            const response = await fetch(SIGNUP_ENDPOINT, {
+              method: "POST",
+              headers: { "Content-Type": "application/json", Accept: "application/json" },
+              body: JSON.stringify({ email })
+            });
+            if (!response.ok) throw new Error("Signup request failed");
+          } else {
+            const savedEmails = JSON.parse(localStorage.getItem(DROP_ALERT_STORAGE_KEY) || "[]");
+            if (!Array.isArray(savedEmails)) throw new Error("Saved email list is invalid");
+            const duplicate = savedEmails.some(
+              (savedEmail) => typeof savedEmail === "string" && savedEmail.toLowerCase() === email.toLowerCase()
+            );
+            if (!duplicate) {
+              savedEmails.push(email);
+              localStorage.setItem(DROP_ALERT_STORAGE_KEY, JSON.stringify(savedEmails));
+            }
+          }
+          dropAlertStatus.dataset.state = "success";
+          dropAlertStatus.textContent = "You're on the list for the next drop.";
+          dropAlertForm.reset();
+        } catch (error) {
+          dropAlertStatus.dataset.state = "error";
+          dropAlertStatus.textContent = "Could not complete signup right now. Please try again.";
+        }
+      });
 
       const pitchFields = ["pitch-name", "pitch-handle", "pitch-type", "pitch-town", "pitch-idea"].map((id) => document.getElementById(id));
       const pitchPreview = document.querySelector("#pitch-preview");
