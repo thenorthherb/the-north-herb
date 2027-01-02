@@ -438,17 +438,6 @@
     .rule-card li b { color: var(--gold); font-family: var(--mono); }
     .legal-card { background: var(--cream); color: var(--ink); }
     .legal-card h3 { color: var(--green); }
-    .tools-calculators { display: grid; gap: .8rem; margin-top: .8rem; }
-    .grow-frost, .vpd-card { margin-top: 0; padding: .9rem; border: 2px solid var(--line); border-radius: 12px; background: var(--cream); color: var(--ink); }
-    .grow-frost h3, .vpd-card h3 { margin: 0 0 .55rem; color: var(--green); font: 1.55rem/.95 var(--display); text-transform: uppercase; }
-    .grow-frost .field select, .grow-frost .field input, .vpd-card .field input { border-color: var(--green); background: white; }
-    .frost-details { display: grid; gap: .35rem; margin: .55rem 0 .75rem; padding: 0; list-style: none; font-size: .78rem; }
-    .frost-details strong { color: var(--green); }
-    .mold-result { margin: .3rem 0 0; padding: .65rem; border-radius: 8px; background: #e5e9dc; font-size: .78rem; }
-    .mold-result[data-risk="Watch"] { background: #fff0c2; }
-    .mold-result[data-risk="High"] { background: #f6d6e0; color: #67152a; }
-    .extension-links { display: flex; flex-wrap: wrap; gap: .75rem; margin: .6rem 0; font-size: .73rem; font-weight: 700; }
-    .extension-links a { color: var(--green); }
     .legal-card li b { color: var(--red); }
     .site-footer { padding: 1.1rem 0 1.5rem; border-top: 1px solid #344238; }
     .footer-brand { display: inline-block; color: var(--lime); font-size: 1.8rem; }
@@ -490,7 +479,6 @@
       .roadmap { grid-template-columns: repeat(3, minmax(0, 1fr)); }
       .pitch-grid { grid-template-columns: 1fr 1fr; align-items: stretch; }
       .rules-grid { grid-template-columns: 1fr 1fr; }
-      .tools-calculators { grid-template-columns: repeat(2, minmax(0, 1fr)); }
     }
     @media (min-width: 768px) {
       #featured .directory > .person { flex-basis: calc((100% - 1rem) / 3); }
@@ -521,7 +509,7 @@
       </div>
       <nav class="nav-rows" aria-label="Main navigation">
         <div class="nav-row"><a href="#weather">WEATHER</a><a href="#shop">SHOP</a><a href="#magazine">MAGAZINE</a><a href="#featured">FEATURED</a><a href="rules.html">RULES &amp; LEGAL</a></div>
-        <div class="nav-row"><a href="#tools">TOOLS</a><a href="links.html">LINKS</a><a href="https://instagram.com/thenorthherbmag" target="_blank" rel="noopener noreferrer">BACKUP ↗</a><a href="https://youtube.com/@thenorthherb" target="_blank" rel="noopener noreferrer">YouTube ↗</a><button class="install-app" id="install-app" type="button">INSTALL APP</button></div>
+        <div class="nav-row"><a href="tools.html">TOOLS</a><a href="links.html">LINKS</a><a href="https://instagram.com/thenorthherbmag" target="_blank" rel="noopener noreferrer">BACKUP ↗</a><a href="https://youtube.com/@thenorthherb" target="_blank" rel="noopener noreferrer">YouTube ↗</a><button class="install-app" id="install-app" type="button">INSTALL APP</button></div>
       </nav>
       <p class="install-note" id="install-note" role="status" hidden>Chrome: tap ⋮ → Add to Home screen • iPhone Safari: tap Share → Add to Home Screen <button id="dismiss-install-note" type="button" aria-label="Dismiss install instructions">×</button></p>
     </div>
@@ -696,54 +684,9 @@
       </div>
     </section>
 
-    <section id="tools" class="card forest" aria-labelledby="tools-title">
+    <section class="card forest" aria-labelledby="tools-title">
       <p class="kicker">FIELD NOTES &amp; USEFUL THINGS</p><h2 class="section-title" id="tools-title">North Herb tools</h2>
-      <div class="filter-pills" aria-label="North Herb tools">
-        <a class="filter-pill" href="#tools">Atlas</a><a class="filter-pill" href="#tools">Jobs</a><a class="filter-pill" href="#tools">Club</a><a class="filter-pill" href="#tools">Reader</a><a class="filter-pill" href="#tools">Almanac</a><a class="filter-pill" href="#tools">Beginner Guide</a><a class="filter-pill" href="#tools">Calculators</a><a class="filter-pill" href="links.html">Links</a>
-      </div>
-      <a class="button button-full" href="#tools">Open the Tools hub →</a>
-      <div class="tools-calculators">
-      <article class="grow-frost" aria-labelledby="grow-frost-title">
-        <p class="kicker">REGIONAL GROWING REFERENCE</p>
-        <h3 id="grow-frost-title">Northeast Grow &amp; Frost Helper</h3>
-        <div class="field">
-          <label for="frost-region">YOUR REGION</label>
-          <select id="frost-region">
-            <option value="coastal">Coastal ME / Seacoast NH</option>
-            <option value="inland">Inland / Southern ME &amp; NH</option>
-            <option value="northern">Northern ME / White Mountains</option>
-            <option value="eastern-central-ma">Eastern &amp; Central MA</option>
-            <option value="western-ma">Western MA</option>
-          </select>
-        </div>
-        <ul class="frost-details" aria-live="polite">
-          <li><strong>Typical spring last-frost window:</strong> <span id="last-frost"></span></li>
-          <li><strong>Typical fall first-frost window:</strong> <span id="first-frost"></span></li>
-          <li><strong>Typical outdoor transplant window:</strong> <span id="transplant-window"></span></li>
-        </ul>
-        <p class="kicker">DEW POINT &amp; LATE-FLOWER MOLD WATCH</p>
-        <div class="field"><label for="mold-temp">TEMPERATURE (°F)</label><input id="mold-temp" type="number" inputmode="decimal" min="-40" max="140" step="0.1" value="70"></div>
-        <div class="field"><label for="mold-rh">RELATIVE HUMIDITY (%)</label><input id="mold-rh" type="number" inputmode="decimal" min="1" max="100" step="1" value="60"></div>
-        <p class="mold-result" id="mold-result" aria-live="polite"></p>
-        <p class="muted" style="margin:.45rem 0 0;font-size:.67rem">Regional averages are approximate, not a forecast. Protect plants from frost; local microclimates vary.</p>
-        <div class="extension-links">
-          <a href="https://extension.umaine.edu/" target="_blank" rel="noopener noreferrer">University of Maine Cooperative Extension ↗</a>
-          <a href="https://extension.unh.edu/" target="_blank" rel="noopener noreferrer">UNH Extension ↗</a>
-        </div>
-        <p class="legal-note">Educational only • NFS • 21+</p>
-      </article>
-      <article class="vpd-card" aria-labelledby="vpd-title">
-        <p class="kicker">PLANT ENVIRONMENT CALCULATOR</p>
-        <h3 id="vpd-title">VPD Calculator</h3>
-        <div class="field"><label for="vpd-temp">AIR TEMPERATURE (°F)</label><input id="vpd-temp" type="number" inputmode="decimal" min="-40" max="140" step="0.1" value="75"></div>
-        <div class="field"><label for="vpd-rh">RELATIVE HUMIDITY (%)</label><input id="vpd-rh" type="number" inputmode="decimal" min="1" max="100" step="1" value="60"></div>
-        <div class="field"><label for="vpd-leaf-offset">LEAF-TEMP OFFSET (°F)</label><input id="vpd-leaf-offset" type="number" inputmode="decimal" min="-30" max="30" step="0.1" value="-2"></div>
-        <p class="mold-result" id="vpd-result" aria-live="polite"></p>
-        <p class="muted" id="vpd-guidance" style="margin:.45rem 0 0;font-size:.7rem" aria-live="polite"></p>
-        <p class="legal-note">Educational only • NFS • 21+</p>
-        <div class="extension-links"><a href="https://extension.umaine.edu/" target="_blank" rel="noopener noreferrer">University of Maine Cooperative Extension ↗</a></div>
-      </article>
-      </div>
+      <a class="button button-full" href="tools.html">Open the Tools hub →</a>
     </section>
 
   </main>
@@ -752,7 +695,7 @@
     <a class="footer-brand" href="#top">THE NORTH HERB</a>
     <p class="footer-tagline">Reporting from the cold end of the map. Grow guides, genetics, honest reviews, and the people building Northeast cannabis culture.</p>
     <div class="footer-links">
-      <div><h2>EXPLORE</h2><a href="#weather">Weather</a><a href="#shop">Shop</a><a href="#magazine">Magazine</a><a href="#featured">Featured</a><a href="#tools">Tools</a><a href="rules.html">Rules &amp; Legal</a></div>
+      <div><h2>EXPLORE</h2><a href="#weather">Weather</a><a href="#shop">Shop</a><a href="#magazine">Magazine</a><a href="#featured">Featured</a><a href="tools.html">Tools</a><a href="rules.html">Rules &amp; Legal</a></div>
       <div><h2>CONTACT</h2><a href="https://instagram.com/thenorthherb" target="_blank" rel="noopener noreferrer">@thenorthherb ↗</a><a href="https://instagram.com/thenorthherbmag" target="_blank" rel="noopener noreferrer">Backup ↗</a><a href="#featured">Pitch a feature</a></div>
     </div>
     <div class="footer-bottom">
@@ -1052,89 +995,6 @@
         .catch((error) => {
           console.warn("Using fallback shop cards because the catalog could not be loaded.", error);
         });
-
-      const frostRegions = {
-        coastal: { last: "May 1–15", first: "October 1–15", transplant: "May 20–June 1" },
-        inland: { last: "May 10–25", first: "September 25–October 10", transplant: "May 25–June 5" },
-        northern: { last: "May 25–June 10", first: "September 10–25", transplant: "June 5–15" },
-        "eastern-central-ma": { last: "May 1–15", first: "October 1–15", transplant: "May 15–25" },
-        "western-ma": { last: "May 10–25", first: "September 20–October 5", transplant: "May 25–June 5" }
-      };
-      const regionSelector = document.querySelector("#frost-region");
-      function updateFrostWindows() {
-        const region = frostRegions[regionSelector.value];
-        document.querySelector("#last-frost").textContent = region.last;
-        document.querySelector("#first-frost").textContent = region.first;
-        document.querySelector("#transplant-window").textContent = region.transplant;
-      }
-      function updateMoldWatch() {
-        const temp = Number(document.querySelector("#mold-temp").value);
-        const humidity = Number(document.querySelector("#mold-rh").value);
-        const result = document.querySelector("#mold-result");
-        if (!Number.isFinite(temp) || temp < -40 || temp > 140 || !Number.isFinite(humidity) || humidity < 1 || humidity > 100) {
-          result.dataset.risk = "";
-          result.textContent = "Enter a temperature from -40 to 140°F and relative humidity from 1 to 100%.";
-          return;
-        }
-        const celsius = (temp - 32) * 5 / 9;
-        const gamma = Math.log(humidity / 100) + (17.625 * celsius) / (243.04 + celsius);
-        const dewPoint = (243.04 * gamma) / (17.625 - gamma) * 9 / 5 + 32;
-        const dewPointSpread = temp - dewPoint;
-        const risk = humidity >= 80 || dewPointSpread <= 5 ? "High" : humidity >= 65 || dewPointSpread <= 10 ? "Watch" : "Low";
-        result.dataset.risk = risk;
-        result.textContent = `Dew point: ${dewPoint.toFixed(1)}°F • Late-flower airflow risk: ${risk}`;
-      }
-      const vpdInputs = {
-        temperature: document.querySelector("#vpd-temp"),
-        humidity: document.querySelector("#vpd-rh"),
-        leafOffset: document.querySelector("#vpd-leaf-offset")
-      };
-      const vpdResult = document.querySelector("#vpd-result");
-      const vpdGuidance = document.querySelector("#vpd-guidance");
-      function updateVpd() {
-        const temperature = Number(vpdInputs.temperature.value);
-        const humidity = Number(vpdInputs.humidity.value);
-        const leafOffsetValue = vpdInputs.leafOffset.value.trim();
-        const leafOffset = leafOffsetValue === "" ? 0 : Number(leafOffsetValue);
-        if (
-          !Number.isFinite(temperature) || temperature < -40 || temperature > 140
-          || !Number.isFinite(humidity) || humidity < 1 || humidity > 100
-          || !Number.isFinite(leafOffset) || leafOffset < -30 || leafOffset > 30
-        ) {
-          vpdResult.textContent = "Enter air temperature from -40 to 140°F, relative humidity from 1 to 100%, and leaf offset from -30 to 30°F.";
-          vpdGuidance.textContent = "";
-          return;
-        }
-        function saturationVaporPressure(tempF) {
-          const tempC = (tempF - 32) * 5 / 9;
-          return 0.61078 * Math.exp((17.27 * tempC) / (tempC + 237.3));
-        }
-        const airSaturation = saturationVaporPressure(temperature);
-        const leafSaturation = saturationVaporPressure(temperature + leafOffset);
-        const actualVaporPressure = airSaturation * humidity / 100;
-        const vpd = leafSaturation - actualVaporPressure;
-        vpdResult.textContent = `Air saturation: ${airSaturation.toFixed(2)} kPa • Leaf saturation: ${leafSaturation.toFixed(2)} kPa • VPD: ${vpd.toFixed(2)} kPa`;
-
-        const stages = [
-          { name: "Seedling / Clone", min: 0.4, max: 0.8 },
-          { name: "Veg", min: 0.8, max: 1.2 },
-          { name: "Flower", min: 1.2, max: 1.6 }
-        ];
-        const matchingStages = stages.filter((stage) => vpd >= stage.min && vpd <= stage.max);
-        const guidance = matchingStages.length
-          ? `Current VPD is within the ${matchingStages.map((stage) => stage.name).join(" / ")} range.`
-          : vpd < stages[0].min
-            ? "Current VPD is below these typical stage ranges."
-            : "Current VPD is above these typical stage ranges.";
-        vpdGuidance.textContent = `${guidance} Seedling / Clone: 0.4–0.8 kPa • Veg: 0.8–1.2 kPa • Flower: 1.2–1.6 kPa.`;
-      }
-      regionSelector.addEventListener("change", updateFrostWindows);
-      document.querySelector("#mold-temp").addEventListener("input", updateMoldWatch);
-      document.querySelector("#mold-rh").addEventListener("input", updateMoldWatch);
-      Object.values(vpdInputs).forEach((input) => input.addEventListener("input", updateVpd));
-      updateFrostWindows();
-      updateMoldWatch();
-      updateVpd();
 
       const spotlightPerson = { name: "Misfit Mountain Growerz", monogram: "MM", handle: "misfit_mountain_growerz", location: "Hartland, Maine" };
       const people = [
