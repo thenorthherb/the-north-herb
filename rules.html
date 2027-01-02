@@ -25,16 +25,7 @@
     body { margin: 0; padding-bottom: 3.2rem; background: var(--pine); color: var(--cream); font: 16px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif; }
     a { color: inherit; }
     .wrap { width: min(100% - 2rem, 980px); margin-inline: auto; }
-    .ticker { padding: .42rem 0; background: #b51d24; color: white; font: 800 .67rem/1.2 var(--mono); letter-spacing: .08em; text-align: center; text-transform: uppercase; }
-    .ticker-inner { display: flex; justify-content: center; flex-wrap: wrap; gap: .2rem .8rem; }
-    .site-header { padding: .55rem 0 .5rem; border-bottom: 1px solid #26362a; }
-    .masthead { display: flex; align-items: center; justify-content: space-between; gap: .75rem; }
-    .brand, .footer-brand { color: var(--cream); font: 1.25rem/1 var(--display); letter-spacing: .04em; text-decoration: none; }
-    .handle { flex: 0 0 auto; padding: .43rem .72rem; border: 1px solid var(--lime); border-radius: 999px; color: var(--lime); font: 700 .72rem/1 var(--mono); text-decoration: none; }
-    .nav-rows { display: grid; gap: .35rem; margin-top: .75rem; }
-    .nav-row { display: flex; flex-wrap: wrap; gap: .28rem; }
-    .nav-row a { padding: .27rem .5rem; border: 1px solid #34463a; border-radius: 999px; color: #d4ddce; font: 700 .62rem/1.2 var(--mono); letter-spacing: .04em; text-decoration: none; }
-    .nav-row a:hover, .nav-row a:focus-visible { border-color: var(--lime); color: var(--lime); }
+    .footer-brand { color: var(--cream); font: 1.25rem/1 var(--display); letter-spacing: .04em; text-decoration: none; }
     main { padding: .9rem 0 2rem; }
     .card { margin: 0 0 .9rem; padding: 1rem; border: 2px solid var(--line); border-radius: 14px; }
     .forest { background: var(--green); color: var(--cream); }
@@ -64,27 +55,12 @@
     .compliance-bar { position: fixed; z-index: 10; right: 0; bottom: 0; left: 0; padding: .6rem 1rem calc(.6rem + env(safe-area-inset-bottom)); border-top: 2px solid var(--gold); background: var(--deep); color: var(--cream); font: 700 .62rem/1.35 var(--mono); letter-spacing: .03em; text-align: center; }
     @media (min-width: 620px) {
       .wrap { width: min(100% - 3rem, 980px); }
-      .nav-row a { padding: .35rem .65rem; font-size: .67rem; }
       .card { padding: 1.25rem; }
       .rules-grid { grid-template-columns: 1fr 1fr; }
     }
-    @media (min-width: 860px) { .nav-rows { display: flex; justify-content: space-between; } }
   </style>
 </head>
 <body>
-  <div class="ticker"><div class="wrap ticker-inner"><span>LATEST / WICKED TRENDING</span><span>STATE: ONE VOTE — COMMENT YES OR WICKED FALSE</span></div></div>
-  <header class="site-header">
-    <div class="wrap">
-      <div class="masthead">
-        <a class="brand" href="index.html#top">THE NORTH HERB</a>
-        <a class="handle" href="https://instagram.com/thenorthherb" target="_blank" rel="noopener noreferrer">@thenorthherb ↗</a>
-      </div>
-      <nav class="nav-rows" aria-label="Main navigation">
-        <div class="nav-row"><a href="index.html#weather">WEATHER</a><a href="index.html#shop">SHOP</a><a href="index.html#magazine">MAGAZINE</a><a href="index.html#featured">FEATURED</a><a href="rules.html" aria-current="page">RULES &amp; LEGAL</a></div>
-        <div class="nav-row"><a href="index.html#tools">TOOLS</a><a href="index.html#featured">PITCH</a><a href="https://instagram.com/thenorthherbmag" target="_blank" rel="noopener noreferrer">BACKUP ↗</a><a href="https://youtube.com/@thenorthherb" target="_blank" rel="noopener noreferrer">YouTube ↗</a></div>
-      </nav>
-    </div>
-  </header>
   <main class="wrap">
     <section class="card forest" aria-labelledby="rules-title">
       <p class="kicker">A QUICK WORD BEFORE YOU GO</p><h1 class="section-title" id="rules-title">Rules &amp; legal</h1>
